@@ -568,11 +568,11 @@ export function generateLocalStory(
       animation: sceneIndex % 2 === 0 ? 'walk' : 'idle',
       expression: 'happy',
     }));
-    const props = farmProps.slice((sceneIndex * 2) % farmProps.length).concat(farmProps).slice(0, 6).map((assetType, propIndex) => ({
+    const props = farmProps.slice((sceneIndex * 2) % farmProps.length).concat(farmProps).slice(0, 8).map((assetType, propIndex) => ({
       id: makeId('prop'),
       assetType,
       label: getAssetMeta(assetType).label,
-      x: [-5, -3, -1, 1, 3, 5][propIndex],
+      x: [-6, -4.3, -2.6, -0.9, 0.9, 2.6, 4.3, 6][propIndex],
       z: propIndex % 2 === 0 ? -2.8 : -3.8,
       rotationY: propIndex * 13,
       scale: assetType === 'barn' || assetType === 'tractor' ? 1.15 : 0.8 + (propIndex % 3) * 0.15,
