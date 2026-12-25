@@ -131,6 +131,7 @@ export function ExportModal({
         const voiceDestination = voiceContext.createMediaStreamDestination();
         tracks.push(...voiceDestination.stream.getAudioTracks());
         let sceneOffset = 0;
+        const preparedVoiceClips: Array<{ buffer: AudioBuffer; offset: number }> = [];
         for (const scene of project.scenes) {
           if (scene.dialogue.trim()) {
             const speaker = characters.find((character) => character.id === scene.speakerId)
@@ -138,16 +139,19 @@ export function ExportModal({
             try {
               const audioBlob = await requestElevenLabsSpeech(scene.dialogue, speaker?.elevenLabsVoiceId || '');
               const decoded = await voiceContext.decodeAudioData(await audioBlob.arrayBuffer());
-              const source = voiceContext.createBufferSource();
-              source.buffer = decoded;
-              source.connect(voiceDestination);
-              source.connect(voiceContext.destination);
-              source.start(voiceContext.currentTime + 0.35 + sceneOffset);
+              preparedVoiceClips.push({ buffer: decoded, offset: sceneOffset });
             } catch {
               // A missing narrator voice or unavailable API should not block video export.
             }
           }
           sceneOffset += scene.duration;
+        }
+        for (const clip of preparedVoiceClips) {
+          const source = voiceContext.createBufferSource();
+          source.buffer = clip.buffer;
+          source.connect(voiceDestination);
+          source.connect(voiceContext.destination);
+          source.start(voiceContext.currentTime + 0.35 + clip.offset);
         }
       } catch {
         voiceContext?.close().catch(() => {});
