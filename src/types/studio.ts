@@ -147,6 +147,7 @@ export interface SceneItem {
   cameraDistance: number;
   transition: TransitionType;
   dialogue: string;
+  voiceStyle?: 'natural' | 'mystery' | 'energetic' | 'educational';
   speakerId?: string;
   narratorEnabled: boolean;
   actors: SceneActor[];
