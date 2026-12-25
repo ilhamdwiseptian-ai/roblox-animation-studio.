@@ -196,6 +196,7 @@ export default function App() {
     if (!isPlaying || !activeProject) {
       bgmRef.current?.stop();
       stopVoiceOver();
+      elevenAudioRef.current?.pause();
       lastSpokenSceneRef.current = '';
       return;
     }
@@ -229,6 +230,7 @@ export default function App() {
       cancelAnimationFrame(rafId);
       bgmRef.current?.stop();
       stopVoiceOver();
+      elevenAudioRef.current?.pause();
     };
   }, [isPlaying, activeProject?.id, activeProject?.bgmEnabled, activeProject?.bgmMood, totalDuration]);
 
