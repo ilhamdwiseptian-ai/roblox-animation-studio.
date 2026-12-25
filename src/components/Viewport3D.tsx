@@ -272,8 +272,9 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       if (activeScene.actors.length > 0) {
         for (const a of activeScene.actors) {
           const rig = rigsRef.current.get(a.id);
-          fx += rig ? rig.root.position.x : a.x;
-          fz += rig ? rig.root.position.z : a.z;
+          const animal = animalRigsRef.current.get(a.id);
+          fx += rig ? rig.root.position.x : animal ? animal.position.x : a.x;
+          fz += rig ? rig.root.position.z : animal ? animal.position.z : a.z;
         }
         fx /= activeScene.actors.length;
         fz /= activeScene.actors.length;
