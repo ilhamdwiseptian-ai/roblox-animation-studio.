@@ -69,6 +69,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
     const propsGroupRef = useRef<THREE.Group | null>(null);
     const actorsGroupRef = useRef<THREE.Group | null>(null);
     const rigsRef = useRef<Map<string, RobloxRig>>(new Map());
+    const animalRigsRef = useRef<Map<string, THREE.Group>>(new Map());
     const lightsRef = useRef<{
       hemi: THREE.HemisphereLight;
       key: THREE.DirectionalLight;
@@ -152,7 +153,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       const actorSignature = activeScene.actors
         .map((a) => {
           const ch = chars.find((c) => c.id === a.characterId);
-          return `${a.id}:${a.characterId}:${a.expression}:${ch?.skinColor}:${ch?.shirtColor}:${ch?.pantsColor}:${ch?.hatStyle}:${ch?.hatColor}:${ch?.accessory}`;
+          return `${a.id}:${a.kind || 'character'}:${a.animalType || ''}:${a.animalColor || ''}:${a.characterId}:${a.expression}:${ch?.skinColor}:${ch?.shirtColor}:${ch?.pantsColor}:${ch?.hatStyle}:${ch?.hatColor}:${ch?.accessory}`;
         })
         .join('|');
       const propSignature = activeScene.props
@@ -167,8 +168,15 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
         actorsGroup.remove(actorsGroup.children[0]);
       }
       rigsRef.current.clear();
+      animalRigsRef.current.clear();
 
       for (const actor of activeScene.actors) {
+        if (actor.kind === 'animal' && actor.animalType) {
+          const animal = buildSceneProp({ id: actor.id, assetType: actor.animalType, label: actor.animalType, x: actor.x, z: actor.z, rotationY: actor.rotationY, scale: 1, color: actor.animalColor });
+          actorsGroup.add(animal);
+          animalRigsRef.current.set(actor.id, animal);
+          continue;
+        }
         const profile = chars.find((c) => c.id === actor.characterId) || chars[0];
         if (!profile) continue;
         const rig = buildRobloxCharacter(profile, actor.expression);
@@ -200,6 +208,17 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
 
       // Update animated actors
       for (const actor of activeScene.actors) {
+        if (actor.kind === 'animal' && actor.animalType) {
+          const animal = animalRigsRef.current.get(actor.id);
+          if (!animal) continue;
+          const hasAnimalMove = typeof actor.targetX === 'number' || typeof actor.targetZ === 'number';
+          const animalX = hasAnimalMove ? THREE.MathUtils.lerp(actor.x, typeof actor.targetX === 'number' ? actor.targetX : actor.x, progress) : actor.x;
+          const animalZ = hasAnimalMove ? THREE.MathUtils.lerp(actor.z, typeof actor.targetZ === 'number' ? actor.targetZ : actor.z, progress) : actor.z;
+          const gait = Math.sin(currentTime * (actor.animation === 'run' ? 10 : 5));
+          animal.position.set(animalX, Math.abs(gait) * (actor.animation === 'jump' ? 0.28 : 0.055), animalZ);
+          animal.rotation.y = THREE.MathUtils.degToRad(actor.rotationY || 0) + (hasAnimalMove ? Math.atan2((actor.targetX ?? actor.x) - actor.x, (actor.targetZ ?? actor.z) - actor.z) * 0.12 : Math.sin(currentTime * 1.2) * 0.035);
+          continue;
+        }
         const rig = rigsRef.current.get(actor.id);
         if (!rig) continue;
 
