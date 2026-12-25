@@ -224,7 +224,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
               const legIndex = part.name.endsWith('_-0.48') || part.name.startsWith('animalLeg_-1_') ? 1 : -1;
               part.rotation.x = moving ? gait * 0.42 * legIndex : 0;
             } else if (part.name.startsWith('animalWing_')) {
-              part.rotation.x = actor.animalType === 'bird' ? Math.sin(currentTime * 12) * 0.72 : 0;
+              part.rotation.x = actor.animalType === 'bird' || actor.animalType === 'chicken' ? Math.sin(currentTime * 12) * 0.72 : 0;
             } else if (part.name === 'animalTail') {
               part.rotation.y = Math.sin(currentTime * 4.5) * 0.24;
             }
@@ -258,7 +258,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       if (propsGroup) {
         for (const animal of propsGroup.children) {
           const kind = animal.userData.assetType as string | undefined;
-          if (kind === 'dog' || kind === 'cat' || kind === 'deer' || kind === 'bird' || kind === 'wolf') {
+          if (kind === 'dog' || kind === 'cat' || kind === 'deer' || kind === 'bird' || kind === 'wolf' || kind === 'cow' || kind === 'pig' || kind === 'chicken' || kind === 'sheep' || kind === 'horse') {
             animal.position.y = Math.sin(currentTime * (kind === 'bird' ? 5 : 2.8) + animal.position.x) * (kind === 'bird' ? 0.18 : 0.035);
             animal.rotation.y += Math.sin(currentTime * 1.4 + animal.position.z) * 0.0018;
           }
@@ -274,6 +274,8 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
             obj.rotation.y = currentTime * 2.2;
           } else if (obj.name === 'animatedFlag') {
             obj.rotation.y = Math.sin(currentTime * 5) * 0.2;
+          } else if (obj.name === 'farmWindmillBlade') {
+            obj.rotation.z = currentTime * 1.8;
           }
         });
       }
