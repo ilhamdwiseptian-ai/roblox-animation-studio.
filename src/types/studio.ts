@@ -95,7 +95,12 @@ export type AssetTypeId =
   | 'robot_npc'
   | 'traffic_light'
   | 'storefront'
-  | 'street_food';
+  | 'street_food'
+  | 'dog'
+  | 'cat'
+  | 'deer'
+  | 'bird'
+  | 'wolf';
 
 export interface CharacterProfile {
   id: string;
