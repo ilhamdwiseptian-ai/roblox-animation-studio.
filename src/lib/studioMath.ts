@@ -302,6 +302,11 @@ export function generateLocalStory(
     propA = 'pine_tree';
     propB = 'campfire';
     propC = 'chest';
+  } else if (lower.includes('peternak') || lower.includes('farm') || lower.includes('sapi') || lower.includes('ayam') || lower.includes('kuda')) {
+    bgmMood = 'calm';
+    propA = 'barn';
+    propB = 'hay_bale';
+    propC = 'tractor';
   }
 
   const templates: Array<Omit<SceneItem, 'id' | 'duration'>> = [
@@ -544,11 +549,46 @@ export function generateLocalStory(
           ? [0, 1, 2, 4, 5]
           : [0, 1, 2, 3, 4, 5];
 
-  const rawScenes: SceneItem[] = pickedIndices.map((idx) => ({
-    ...templates[idx],
-    id: makeId('scene'),
-    duration: perScene,
-  }));
+  const isFarmTheme = /peternak|farm|sapi|ayam|kuda|domba|kebun/i.test(cleanTheme);
+  const farmAnimals: Array<'cow' | 'pig' | 'chicken' | 'sheep' | 'horse'> = ['cow', 'chicken', 'pig', 'sheep', 'horse'];
+  const farmProps: AssetTypeId[] = ['barn', 'tractor', 'hay_bale', 'silo', 'windmill', 'water_trough', 'milk_can', 'vegetable_crate', 'fence', 'tree'];
+  const rawScenes: SceneItem[] = pickedIndices.map((idx, sceneIndex) => {
+    const base = templates[idx];
+    if (!isFarmTheme) return { ...base, id: makeId('scene'), duration: perScene };
+    const livestock: SceneActor[] = farmAnimals.slice(sceneIndex % 3, sceneIndex % 3 + 2).map((animalType, animalIndex) => ({
+      id: makeId('actor'),
+      kind: 'animal',
+      animalType,
+      characterId: '',
+      x: animalIndex === 0 ? -2.8 : 2.7,
+      z: 0.7 + animalIndex * 0.35,
+      rotationY: animalIndex === 0 ? 20 : -20,
+      targetX: animalIndex === 0 ? -1.2 : 1.2,
+      targetZ: 0.4,
+      animation: sceneIndex % 2 === 0 ? 'walk' : 'idle',
+      expression: 'happy',
+    }));
+    const props = farmProps.slice((sceneIndex * 2) % farmProps.length).concat(farmProps).slice(0, 6).map((assetType, propIndex) => ({
+      id: makeId('prop'),
+      assetType,
+      label: getAssetMeta(assetType).label,
+      x: [-5, -3, -1, 1, 3, 5][propIndex],
+      z: propIndex % 2 === 0 ? -2.8 : -3.8,
+      rotationY: propIndex * 13,
+      scale: assetType === 'barn' || assetType === 'tractor' ? 1.15 : 0.8 + (propIndex % 3) * 0.15,
+    }));
+    return {
+      ...base,
+      id: makeId('scene'),
+      duration: perScene,
+      title: ['Pagi di Peternakan', 'Memberi Makan Ternak', 'Traktor di Ladang', 'Mencari Anak Sapi', 'Panen Hasil Kebun', 'Senja di Lumbung'][sceneIndex] || base.title,
+      dialogue: sceneIndex === 0 ? 'Selamat datang di peternakan! Hari ini kita akan merawat hewan dan mengelola ladang.' : sceneIndex === 1 ? 'Ayo beri makan sapi, domba, dan ayam. Pastikan semua ternak mendapat air dan pakan.' : sceneIndex === 2 ? 'Traktor mulai bekerja di ladang. Kita harus mengumpulkan hasil panen sebelum sore.' : sceneIndex === 3 ? 'Seekor anak sapi tersesat di dekat pagar. Kita harus menemukannya bersama-sama!' : sceneIndex === 4 ? 'Keranjang sayuran sudah penuh. Peternakan kita semakin berkembang!' : 'Matahari mulai terbenam. Semua hewan kembali ke kandang dengan aman.',
+      actors: [...base.actors.slice(0, 2), ...livestock],
+      props,
+      environment: 'forest_camp',
+      lighting: sceneIndex >= 5 ? 'sunset' : 'day',
+    };
+  });
 
   const scenes = clampScenesToMaxDuration(rawScenes, MAX_PROJECT_DURATION);
   const now = new Date().toISOString();
