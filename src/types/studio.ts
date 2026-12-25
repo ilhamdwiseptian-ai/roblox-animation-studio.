@@ -95,6 +95,7 @@ export interface CharacterProfile {
   defaultExpression: FacialExpressionId;
   voicePitch: number;
   voiceRate: number;
+  elevenLabsVoiceId?: string;
   createdAt: string;
 }
 
@@ -164,6 +165,7 @@ export interface BackendStatusResponse {
   ok: boolean;
   geminiConfigured: boolean;
   model: string;
+  elevenLabsConfigured?: boolean;
 }
 
 export interface StoryGenerateRequest {
