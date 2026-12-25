@@ -105,7 +105,7 @@ export class ProceduralBgm {
     try {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.08;
+      this.masterGain.gain.value = 0.18;
       this.masterGain.connect(this.ctx.destination);
 
       if (forRecording) {
@@ -123,6 +123,8 @@ export class ProceduralBgm {
       const tempoMs = mood === 'upbeat' ? 300 : mood === 'calm' ? 560 : 420;
       this.playing = true;
       this.step = 0;
+      // Android WebViews may create AudioContext in the suspended state.
+      void this.ctx.resume().catch(() => {});
 
       const tick = () => {
         if (!this.playing || !this.ctx || !this.masterGain) return;
