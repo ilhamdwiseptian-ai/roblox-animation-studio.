@@ -1,0 +1,6 @@
+{
+  "name": "AI Roblox Animation Studio",
+  "description": "Studio animasi Roblox 3D berbasis Three.js dengan cerita otomatis, scene editor, timeline 60 detik, voice over, dan ekspor video.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

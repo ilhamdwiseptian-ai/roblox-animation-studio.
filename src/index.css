@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --studio-bg: #0f1115;
+  --studio-surface: #171a21;
+  --studio-surface-2: #1f242e;
+  --studio-border: rgba(255, 255, 255, 0.08);
+  --studio-accent: #f97316;
+  --studio-accent-hover: #fb923c;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--studio-bg);
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+}
+
+/* Safe area helpers for Capacitor Android/iOS */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+/* Clean custom range sliders */
+input[type="range"] {
+  accent-color: #f97316;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
