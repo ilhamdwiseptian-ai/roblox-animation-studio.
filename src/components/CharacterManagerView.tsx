@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2, UserPlus, Volume2 } from 'lucide-react';
 import {
   AccessoryStyleId,
@@ -13,6 +13,7 @@ import {
 } from '../lib/catalog';
 import { makeId } from '../lib/studioMath';
 import { speakDialogue } from '../lib/audioEngine';
+import { fetchElevenLabsVoices, requestElevenLabsSpeech, ElevenLabsVoice } from '../lib/apiClient';
 import { CharacterAvatarSvg } from './BlockyPreviews';
 
 interface CharacterManagerViewProps {
@@ -34,6 +35,16 @@ export function CharacterManagerView({
   onAddCharacterToActiveScene,
 }: CharacterManagerViewProps) {
   const [selectedId, setSelectedId] = useState<string>(characters[0]?.id || '');
+  const [elevenVoices, setElevenVoices] = useState<ElevenLabsVoice[]>([]);
+  const [elevenVoicesError, setElevenVoicesError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchElevenLabsVoices()
+      .then((voices) => { if (active) setElevenVoices(voices); })
+      .catch((error) => { if (active) setElevenVoicesError(error instanceof Error ? error.message : 'Daftar suara belum tersedia.'); });
+    return () => { active = false; };
+  }, []);
   const activeChar = characters.find((c) => c.id === selectedId) || characters[0];
 
   const handleCreateNew = async () => {
@@ -288,6 +299,55 @@ export function CharacterManagerView({
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-white/10 bg-[#0f1115] p-3">
+              <div>
+                <label htmlFor="char-elevenlabs-voice" className="mb-1 block text-xs font-medium text-slate-300">
+                  ElevenLabs Voice ID (opsional)
+                </label>
+                <select
+                  id="char-elevenlabs-voice"
+                  value={activeChar.elevenLabsVoiceId || ''}
+                  onChange={(e) => patchActive({ elevenLabsVoiceId: e.target.value || undefined })}
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white"
+                >
+                  <option value="">Gunakan suara browser / fallback</option>
+                  {elevenVoices.map((voice) => (
+                    <option key={voice.voice_id} value={voice.voice_id}>{voice.name}{voice.category ? ` — ${voice.category}` : ''}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  aria-label="ElevenLabs Voice ID manual"
+                  value={activeChar.elevenLabsVoiceId || ''}
+                  onChange={(e) => patchActive({ elevenLabsVoiceId: e.target.value.trim() || undefined })}
+                  placeholder="Atau tempel Voice ID secara manual"
+                  className="mt-2 h-10 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white placeholder:text-slate-500"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">Voice ID ini digunakan untuk dialog karakter ini. API Key tetap disimpan aman di server.</p>
+                {elevenVoicesError && <p className="text-[11px] text-amber-300">{elevenVoicesError}</p>}
+              </div>
+              <button
+                type="button"
+                disabled={!activeChar.elevenLabsVoiceId}
+                onClick={async () => {
+                  try {
+                    const audioBlob = await requestElevenLabsSpeech(`Halo, nama saya ${activeChar.name}. Saya adalah ${activeChar.role}.`, activeChar.elevenLabsVoiceId || '');
+                    const url = URL.createObjectURL(audioBlob);
+                    const audio = new Audio(url);
+                    audio.onended = () => URL.revokeObjectURL(url);
+                    audio.onerror = () => URL.revokeObjectURL(url);
+                    await audio.play();
+                  } catch (error) {
+                    window.alert(error instanceof Error ? error.message : 'Gagal memutar tes suara ElevenLabs.');
+                  }
+                }}
+                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-orange-500/15 text-xs font-semibold text-orange-200 disabled:opacity-40"
+              >
+                <Volume2 className="h-4 w-4" />
+                Tes Suara ElevenLabs
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/8">

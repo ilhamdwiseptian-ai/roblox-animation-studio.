@@ -69,3 +69,32 @@ export async function requestAiStory(
 
   return data as unknown as StoryGenerateResponse;
 }
+
+
+export interface ElevenLabsVoice {
+  voice_id: string;
+  name: string;
+  category?: string;
+}
+
+export async function fetchElevenLabsVoices(): Promise<ElevenLabsVoice[]> {
+  const res = await fetch(buildUrl('/api/elevenlabs/voices'), {
+    headers: { Accept: 'application/json' },
+  });
+  const data = await res.json().catch(() => ({})) as { voices?: ElevenLabsVoice[]; error?: string };
+  if (!res.ok) throw new Error(data.error || 'Gagal mengambil daftar suara ElevenLabs.');
+  return data.voices || [];
+}
+
+export async function requestElevenLabsSpeech(text: string, voiceId: string): Promise<Blob> {
+  const res = await fetch(buildUrl('/api/elevenlabs/speech'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voiceId, modelId: 'eleven_multilingual_v2' }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({})) as { error?: string };
+    throw new Error(data.error || 'Gagal membuat audio ElevenLabs.');
+  }
+  return await res.blob();
+}

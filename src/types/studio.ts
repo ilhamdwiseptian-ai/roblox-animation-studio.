@@ -80,7 +80,22 @@ export type AssetTypeId =
   | 'campfire'
   | 'fence'
   | 'flag'
-  | 'star_orb';
+  | 'star_orb'
+  | 'grass_patch'
+  | 'flower'
+  | 'mushroom'
+  | 'tent'
+  | 'bench'
+  | 'signpost'
+  | 'bridge'
+  | 'mountain'
+  | 'waterfall'
+  | 'boat'
+  | 'airplane'
+  | 'robot_npc'
+  | 'traffic_light'
+  | 'storefront'
+  | 'street_food';
 
 export interface CharacterProfile {
   id: string;
@@ -95,6 +110,7 @@ export interface CharacterProfile {
   defaultExpression: FacialExpressionId;
   voicePitch: number;
   voiceRate: number;
+  elevenLabsVoiceId?: string;
   createdAt: string;
 }
 
@@ -164,6 +180,8 @@ export interface BackendStatusResponse {
   ok: boolean;
   geminiConfigured: boolean;
   model: string;
+  elevenLabsConfigured?: boolean;
+  elevenLabsNarratorConfigured?: boolean;
 }
 
 export interface StoryGenerateRequest {

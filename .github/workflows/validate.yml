@@ -1,0 +1,21 @@
+name: Validate Studio
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, audit/fixes-and-features]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build

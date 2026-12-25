@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Video, X } from 'lucide-react';
 import { CharacterProfile, StudioProject } from '../types/studio';
 import { ProceduralBgm } from '../lib/audioEngine';
+import { requestElevenLabsSpeech } from '../lib/apiClient';
 import {
   formatTimecode,
   getProjectDuration,
@@ -45,6 +46,7 @@ export function ExportModal({
 }: ExportModalProps) {
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
   const [includeBgm, setIncludeBgm] = useState(project.bgmEnabled);
+  const [includeVoiceover, setIncludeVoiceover] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statusMsg, setStatusMsg] = useState('');
@@ -120,6 +122,42 @@ export function ExportModal({
 
     const videoStream = outCanvas.captureStream(24);
     const tracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
+    let voiceContext: AudioContext | null = null;
+    if (includeVoiceover) {
+      setStatusMsg('Menyiapkan dialog ElevenLabs untuk ekspor...');
+      try {
+        voiceContext = new AudioContext();
+        await voiceContext.resume();
+        const voiceDestination = voiceContext.createMediaStreamDestination();
+        tracks.push(...voiceDestination.stream.getAudioTracks());
+        let sceneOffset = 0;
+        const preparedVoiceClips: Array<{ buffer: AudioBuffer; offset: number }> = [];
+        for (const scene of project.scenes) {
+          if (scene.dialogue.trim()) {
+            const speaker = characters.find((character) => character.id === scene.speakerId)
+              || characters.find((character) => character.id === scene.actors[0]?.characterId);
+            try {
+              const audioBlob = await requestElevenLabsSpeech(scene.dialogue, speaker?.elevenLabsVoiceId || '');
+              const decoded = await voiceContext.decodeAudioData(await audioBlob.arrayBuffer());
+              preparedVoiceClips.push({ buffer: decoded, offset: sceneOffset });
+            } catch {
+              // A missing narrator voice or unavailable API should not block video export.
+            }
+          }
+          sceneOffset += scene.duration;
+        }
+        for (const clip of preparedVoiceClips) {
+          const source = voiceContext.createBufferSource();
+          source.buffer = clip.buffer;
+          source.connect(voiceDestination);
+          source.connect(voiceContext.destination);
+          source.start(voiceContext.currentTime + 0.35 + clip.offset);
+        }
+      } catch {
+        voiceContext?.close().catch(() => {});
+        voiceContext = null;
+      }
+    }
 
     if (includeBgm) {
       const bgm = new ProceduralBgm();
@@ -237,6 +275,7 @@ export function ExportModal({
     window.requestAnimationFrame(drawLoop);
     await donePromise;
     bgmRef.current?.stop();
+    voiceContext?.close().catch(() => {});
 
     if (cancelRef.current) return;
 
@@ -286,6 +325,16 @@ export function ExportModal({
               disabled={exporting}
               checked={includeSubtitles}
               onChange={(e) => setIncludeSubtitles(e.target.checked)}
+              className="h-4 w-4 accent-orange-500"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-2 text-slate-200">
+            <span>Sertakan dialog / narasi ElevenLabs</span>
+            <input
+              type="checkbox"
+              disabled={exporting}
+              checked={includeVoiceover}
+              onChange={(e) => setIncludeVoiceover(e.target.checked)}
               className="h-4 w-4 accent-orange-500"
             />
           </label>
