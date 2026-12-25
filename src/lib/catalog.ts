@@ -290,6 +290,21 @@ export const ASSET_LIBRARY: AssetCatalogItem[] = [
     defaultScale: 1,
     description: 'Item bintang mengambang untuk adegan misi atau bonus.',
   },
+  { type: 'grass_patch', label: 'Hamparan Rumput', category: 'alam', defaultColor: '#4caf50', defaultScale: 1, description: 'Hamparan rumput rendah bertekstur blok untuk mengisi tanah.' },
+  { type: 'flower', label: 'Bunga Warna-warni', category: 'alam', defaultColor: '#ec4899', defaultScale: 1, description: 'Kelompok bunga kecil untuk taman, hutan, dan tepi jalan.' },
+  { type: 'mushroom', label: 'Jamur Hutan', category: 'alam', defaultColor: '#ef4444', defaultScale: 1, description: 'Jamur blok berukuran besar untuk hutan fantasi.' },
+  { type: 'tent', label: 'Tenda Kemah', category: 'properti', defaultColor: '#d97706', defaultScale: 1, description: 'Tenda perkemahan dengan rangka dan pintu terbuka.' },
+  { type: 'bench', label: 'Bangku Taman', category: 'properti', defaultColor: '#a47148', defaultScale: 1, description: 'Bangku kayu untuk taman dan area sekolah.' },
+  { type: 'signpost', label: 'Papan Petunjuk', category: 'dekorasi', defaultColor: '#facc15', defaultScale: 1, description: 'Papan arah untuk jalur petualangan atau kota.' },
+  { type: 'bridge', label: 'Jembatan Kayu', category: 'bangunan', defaultColor: '#a47148', defaultScale: 1, description: 'Jembatan pendek untuk menyeberangi sungai atau jurang.' },
+  { type: 'mountain', label: 'Gunung Blok', category: 'alam', defaultColor: '#64748b', defaultScale: 1, description: 'Gunung latar untuk lanskap pegunungan.' },
+  { type: 'waterfall', label: 'Air Terjun', category: 'alam', defaultColor: '#38bdf8', defaultScale: 1, description: 'Aliran air vertikal untuk scene alam.' },
+  { type: 'boat', label: 'Perahu', category: 'kendaraan', defaultColor: '#0ea5e9', defaultScale: 1, description: 'Perahu kecil untuk danau atau laut.' },
+  { type: 'airplane', label: 'Pesawat Blok', category: 'kendaraan', defaultColor: '#e2e8f0', defaultScale: 1, description: 'Pesawat kecil untuk adegan bandara atau langit.' },
+  { type: 'robot_npc', label: 'Robot NPC', category: 'properti', defaultColor: '#94a3b8', defaultScale: 1, description: 'Robot karakter non-pemain untuk kota atau laboratorium.' },
+  { type: 'traffic_light', label: 'Lampu Lalu Lintas', category: 'dekorasi', defaultColor: '#22c55e', defaultScale: 1, description: 'Lampu lalu lintas tiga warna untuk jalan kota.' },
+  { type: 'storefront', label: 'Toko Kota', category: 'bangunan', defaultColor: '#f97316', defaultScale: 1, description: 'Fasad toko blok dengan kanopi dan etalase.' },
+  { type: 'street_food', label: 'Gerobak Makanan', category: 'properti', defaultColor: '#f59e0b', defaultScale: 1, description: 'Gerobak jajanan untuk pasar atau pinggir jalan.' },
 ];
 
 export const DEFAULT_CHARACTERS: CharacterProfile[] = [
