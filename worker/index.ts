@@ -79,7 +79,7 @@ Durasi total target maksimal ${duration} detik.
 Lingkungan awal pilihan pengguna: ${style}
 Karakter yang tersedia (gunakan hanya ID ini): ${JSON.stringify(characters)}
 Aset prop yang tersedia (gunakan hanya ID ini): ${ASSETS.join(", ")}
-Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh dimasukkan sebagai props 3D dengan assetType dog, cat, deer, bird, atau wolf jika mendukung cerita.
+Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh menjadi PEMERAN AKTIF: gunakan actor dengan kind='animal', animalType salah satu dog, cat, deer, bird, wolf, animalColor opsional, characterId kosong, dan tetap isi x,z,rotationY,targetX,targetZ,animation,expression. Hewan yang hanya menjadi latar boleh tetap dimasukkan sebagai props.
 Keluarkan HANYA JSON valid tanpa markdown dengan struktur:
 {
 "title":"judul pendek menarik",
@@ -91,7 +91,7 @@ Keluarkan HANYA JSON valid tanpa markdown dengan struktur:
 "bgmMood":"adventure",
 "scenes":[
 {"title":"judul scene","duration":6,"environment":"sunset_obby","lighting":"sunset","camera":"wide","transition":"fade","dialogue":"narasi/dialog singkat bahasa Indonesia","speakerName":"nama karakter",
-"actors":[{"characterId":"ID_DARI_DAFTAR","x":-1,"z":0,"rotationY":0,"targetX":1,"targetZ":0,"animation":"run","expression":"happy"}],
+"actors":[{"kind":"character","characterId":"ID_DARI_DAFTAR","x":-1,"z":0,"rotationY":0,"targetX":1,"targetZ":0,"animation":"run","expression":"happy"},{"kind":"animal","animalType":"dog","animalColor":"#c08457","characterId":"","x":2,"z":0,"rotationY":0,"targetX":3,"targetZ":1,"animation":"run","expression":"happy"}],
 "props":[{"assetType":"tree","x":2,"z":-2,"rotationY":0,"scale":1}]
 }]
 Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target tanpa melewati ${duration}. Maksimal 4 aktor dan 6 props per scene. Posisi X antara -5 dan 5, Z antara -4 dan 4. Variasikan kamera, gerakan, ekspresi, props dan transisi sesuai aksi. Setiap scene memiliki dialog/narasi yang singkat dan dapat diucapkan dalam durasinya. Pastikan semua nilai enum sesuai daftar. Judul, hook, description dan caption harus menarik tetapi jangan menjanjikan viral.`;
@@ -138,10 +138,15 @@ Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target 
     const s = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
     const actors = (Array.isArray(s.actors) ? s.actors : []).slice(0, 4).map((rawActor) => {
       const a = rawActor && typeof rawActor === "object" ? rawActor as Record<string, unknown> : {};
+      const kind = a.kind === "animal" ? "animal" : "character";
       const characterId = cleanText(a.characterId, 80);
-      if (!validIds.has(characterId)) return null;
+      const animalType = safeEnum(a.animalType, ["dog", "cat", "deer", "bird", "wolf"], "dog");
+      if (kind === "character" && !validIds.has(characterId)) return null;
       return {
-        characterId, x: bounded(a.x, -5, 5, 0), z: bounded(a.z, -4, 4, 0),
+        kind,
+        ...(kind === "animal" ? { animalType, animalColor: cleanText(a.animalColor, 20) } : {}),
+        characterId: kind === "animal" ? "" : characterId,
+        x: bounded(a.x, -5, 5, 0), z: bounded(a.z, -4, 4, 0),
         rotationY: bounded(a.rotationY, -180, 180, 0),
         targetX: bounded(a.targetX, -5, 5, bounded(a.x, -5, 5, 0)),
         targetZ: bounded(a.targetZ, -4, 4, bounded(a.z, -4, 4, 0)),
