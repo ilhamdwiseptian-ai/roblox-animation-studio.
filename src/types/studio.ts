@@ -164,6 +164,11 @@ export interface StudioProject {
   bgmEnabled: boolean;
   bgmMood: 'upbeat' | 'adventure' | 'mystery' | 'calm';
   scenes: SceneItem[];
+  storySummary?: string;
+  hook?: string;
+  description?: string;
+  caption?: string;
+  hashtags?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -222,6 +227,11 @@ export interface GeneratedSceneDraft {
 
 export interface StoryGenerateResponse {
   title: string;
+  storySummary?: string;
+  hook?: string;
+  description?: string;
+  caption?: string;
+  hashtags?: string[];
   bgmMood: 'upbeat' | 'adventure' | 'mystery' | 'calm';
   source: 'gemini';
   scenes: GeneratedSceneDraft[];
