@@ -124,7 +124,7 @@ export function ExportModal({
     const tracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
     let voiceContext: AudioContext | null = null;
     if (includeVoiceover) {
-      setStatusMsg('Menyiapkan dialog ElevenLabs untuk ekspor...');
+      setStatusMsg('Membuat audio narasi untuk dimasukkan ke video...');
       try {
         voiceContext = new AudioContext();
         await voiceContext.resume();
@@ -145,6 +145,13 @@ export function ExportModal({
             }
           }
           sceneOffset += scene.duration;
+        }
+        if (project.scenes.some((scene) => scene.dialogue.trim()) && preparedVoiceClips.length === 0) {
+          await voiceContext.close().catch(() => {});
+          voiceContext = null;
+          setExporting(false);
+          setErrorMsg('Audio narasi tidak berhasil dibuat. Periksa konfigurasi ElevenLabs pada Cloudflare Worker, atau nonaktifkan opsi voice-over untuk mengekspor video tanpa narasi. Suara pratinjau perangkat tidak dapat direkam langsung oleh browser.');
+          return;
         }
         for (const clip of preparedVoiceClips) {
           const source = voiceContext.createBufferSource();
