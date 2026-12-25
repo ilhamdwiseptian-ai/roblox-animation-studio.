@@ -415,6 +415,11 @@ export function SceneInspector({
                 <option value="deer">Rusa</option>
                 <option value="bird">Burung</option>
                 <option value="wolf">Serigala</option>
+                <option value="cow">Sapi</option>
+                <option value="pig">Babi</option>
+                <option value="chicken">Ayam</option>
+                <option value="sheep">Domba</option>
+                <option value="horse">Kuda</option>
               </select>
               <button type="button" onClick={addAnimalActor} className="flex min-h-[44px] items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-300">
                 <Plus className="h-4 w-4" /> Tambah Hewan
