@@ -94,7 +94,7 @@ Keluarkan HANYA JSON valid tanpa markdown dengan struktur:
 "actors":[{"kind":"character","characterId":"ID_DARI_DAFTAR","x":-1,"z":0,"rotationY":0,"targetX":1,"targetZ":0,"animation":"run","expression":"happy"},{"kind":"animal","animalType":"dog","animalColor":"#c08457","characterId":"","x":2,"z":0,"rotationY":0,"targetX":3,"targetZ":1,"animation":"run","expression":"happy"}],
 "props":[{"assetType":"tree","x":2,"z":-2,"rotationY":0,"scale":1}]
 }]
-Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target tanpa melewati ${duration}. Maksimal 4 aktor dan 6 props per scene. Posisi X antara -5 dan 5, Z antara -4 dan 4. Variasikan kamera, gerakan, ekspresi, props dan transisi sesuai aksi. Setiap scene memiliki dialog/narasi yang singkat dan dapat diucapkan dalam durasinya. Pastikan semua nilai enum sesuai daftar. Judul, hook, description dan caption harus menarik tetapi jangan menjanjikan viral.`;
+Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target tanpa melewati ${duration}. Maksimal 4 aktor dan 10 props per scene. Jika tema berhubungan dengan peternakan/farm, utamakan aset barn, tractor, hay_bale, silo, windmill, water_trough, milk_can, vegetable_crate, fence, tree serta hewan cow, pig, chicken, sheep, horse. Buat variasi lokasi seperti halaman lumbung, kandang sapi, kandang ayam, padang rumput, ladang sayur, area traktor dan tempat minum ternak. Jangan hanya mengulang properti yang sama; setiap scene harus punya detail latar yang berbeda dan relevan. Posisi X antara -5 dan 5, Z antara -4 dan 4. Variasikan kamera, gerakan, ekspresi, props dan transisi sesuai aksi. Setiap scene memiliki dialog/narasi yang singkat dan dapat diucapkan dalam durasinya. Pastikan semua nilai enum sesuai daftar. Judul, hook, description dan caption harus menarik tetapi jangan menjanjikan viral.`;
 
   const model = cleanText(env.GEMINI_MODEL, 80, "gemini-3.8-flash");
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -154,7 +154,7 @@ Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target 
         expression: safeEnum(a.expression, EXPRESSIONS, "neutral"),
       };
     }).filter(Boolean);
-    const props = (Array.isArray(s.props) ? s.props : []).slice(0, 6).map((rawProp) => {
+    const props = (Array.isArray(s.props) ? s.props : []).slice(0, 10).map((rawProp) => {
       const p = rawProp && typeof rawProp === "object" ? rawProp as Record<string, unknown> : {};
       return {
         assetType: safeEnum(p.assetType, ASSETS, "chest"),
