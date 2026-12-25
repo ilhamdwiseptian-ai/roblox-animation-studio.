@@ -151,6 +151,7 @@ export const ASSET_CATEGORIES: Array<{ id: AssetCategoryId | 'all'; label: strin
   { id: 'properti', label: 'Properti' },
   { id: 'dekorasi', label: 'Dekorasi' },
   { id: 'efek', label: 'Efek' },
+  { id: 'peternakan', label: 'Peternakan' },
 ];
 
 export const ASSET_LIBRARY: AssetCatalogItem[] = [
@@ -310,6 +311,19 @@ export const ASSET_LIBRARY: AssetCatalogItem[] = [
   { type: 'deer', label: 'Rusa Blok', category: 'alam', defaultColor: '#b77945', defaultScale: 0.95, description: 'Rusa bergaya blok untuk lingkungan hutan.' },
   { type: 'bird', label: 'Burung Blok', category: 'alam', defaultColor: '#38bdf8', defaultScale: 0.55, description: 'Burung kecil bergaya blok untuk latar alam.' },
   { type: 'wolf', label: 'Serigala Blok', category: 'alam', defaultColor: '#64748b', defaultScale: 0.9, description: 'Serigala bergaya blok untuk cerita hutan misteri.' },
+  { type: 'cow', label: 'Sapi Blok', category: 'peternakan', defaultColor: '#f8fafc', defaultScale: 1.1, description: 'Sapi ternak dengan bercak hitam dan tanduk kecil.' },
+  { type: 'pig', label: 'Babi Blok', category: 'peternakan', defaultColor: '#f9a8d4', defaultScale: 0.85, description: 'Babi merah muda untuk kandang peternakan.' },
+  { type: 'chicken', label: 'Ayam Blok', category: 'peternakan', defaultColor: '#fef3c7', defaultScale: 0.65, description: 'Ayam petelur dengan paruh dan jengger.' },
+  { type: 'sheep', label: 'Domba Blok', category: 'peternakan', defaultColor: '#f1f5f9', defaultScale: 0.9, description: 'Domba berbulu tebal untuk padang rumput.' },
+  { type: 'horse', label: 'Kuda Blok', category: 'peternakan', defaultColor: '#92400e', defaultScale: 1.05, description: 'Kuda untuk ditunggangi dan menarik gerobak.' },
+  { type: 'barn', label: 'Lumbung Merah', category: 'peternakan', defaultColor: '#b91c1c', defaultScale: 1.2, description: 'Bangunan lumbung merah dengan atap dan pintu besar.' },
+  { type: 'tractor', label: 'Traktor', category: 'peternakan', defaultColor: '#eab308', defaultScale: 1.1, description: 'Traktor pertanian dengan roda besar dan knalpot.' },
+  { type: 'hay_bale', label: 'Tumpukan Jerami', category: 'peternakan', defaultColor: '#eab308', defaultScale: 0.85, description: 'Bal jerami kotak untuk pakan ternak.' },
+  { type: 'silo', label: 'Silo Pakan', category: 'peternakan', defaultColor: '#cbd5e1', defaultScale: 1.1, description: 'Menara penyimpanan pakan dan hasil panen.' },
+  { type: 'windmill', label: 'Kincir Angin', category: 'peternakan', defaultColor: '#f8fafc', defaultScale: 1.1, description: 'Kincir angin pedesaan sebagai landmark peternakan.' },
+  { type: 'water_trough', label: 'Bak Minum Ternak', category: 'peternakan', defaultColor: '#64748b', defaultScale: 0.9, description: 'Bak air panjang untuk minum sapi dan kuda.' },
+  { type: 'milk_can', label: 'Kaleng Susu', category: 'peternakan', defaultColor: '#cbd5e1', defaultScale: 0.65, description: 'Wadah logam untuk hasil perahan susu.' },
+  { type: 'vegetable_crate', label: 'Peti Sayuran', category: 'peternakan', defaultColor: '#16a34a', defaultScale: 0.8, description: 'Peti hasil kebun berisi sayuran segar.' },
 ];
 
 export const DEFAULT_CHARACTERS: CharacterProfile[] = [
