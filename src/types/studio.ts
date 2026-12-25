@@ -100,7 +100,20 @@ export type AssetTypeId =
   | 'cat'
   | 'deer'
   | 'bird'
-  | 'wolf';
+  | 'wolf'
+  | 'cow'
+  | 'pig'
+  | 'chicken'
+  | 'sheep'
+  | 'horse'
+  | 'barn'
+  | 'tractor'
+  | 'hay_bale'
+  | 'silo'
+  | 'windmill'
+  | 'water_trough'
+  | 'milk_can'
+  | 'vegetable_crate';
 
 export interface CharacterProfile {
   id: string;
@@ -123,7 +136,7 @@ export interface SceneActor {
   id: string;
   characterId: string;
   kind?: 'character' | 'animal';
-  animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf';
+  animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse';
   animalColor?: string;
   x: number;
   z: number;
