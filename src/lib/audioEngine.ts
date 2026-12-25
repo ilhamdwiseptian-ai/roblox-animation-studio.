@@ -1,5 +1,14 @@
 import { CharacterProfile, StudioProject } from '../types/studio';
 
+export type VoiceStyleId = 'natural' | 'mystery' | 'energetic' | 'educational';
+
+const VOICE_STYLE_SETTINGS: Record<VoiceStyleId, { pitch: number; rate: number }> = {
+  natural: { pitch: 1, rate: 1 },
+  mystery: { pitch: 0.84, rate: 0.88 },
+  energetic: { pitch: 1.16, rate: 1.12 },
+  educational: { pitch: 1.02, rate: 0.94 },
+};
+
 /**
  * Web Speech API Voice Over helper (100% browser native, free, offline capable).
  */
@@ -35,7 +44,8 @@ export function stopVoiceOver(): void {
 export function speakDialogue(
   text: string,
   character?: CharacterProfile,
-  voiceKeyOrURI?: string
+  voiceKeyOrURI?: string,
+  voiceStyle: VoiceStyleId = 'natural'
 ): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const clean = text.trim();
@@ -50,7 +60,9 @@ export function speakDialogue(
         ? voices.find((v) => getVoiceKey(v) === voiceKeyOrURI) ||
           voices.find((v) => v.voiceURI === voiceKeyOrURI)
         : undefined) ||
+      voices.find((v) => /neural|natural|premium|enhanced/i.test(v.name) && v.lang.toLowerCase().startsWith('id')) ||
       voices.find((v) => v.lang.toLowerCase().startsWith('id')) ||
+      voices.find((v) => /neural|natural|premium|enhanced/i.test(v.name) && v.lang.toLowerCase().startsWith('en')) ||
       voices.find((v) => v.lang.toLowerCase().startsWith('en'));
 
     if (chosen) {
@@ -60,8 +72,11 @@ export function speakDialogue(
       utter.lang = 'id-ID';
     }
 
-    utter.pitch = character ? Math.min(1.8, Math.max(0.6, character.voicePitch)) : 1;
-    utter.rate = character ? Math.min(1.5, Math.max(0.7, character.voiceRate)) : 1;
+    const style = VOICE_STYLE_SETTINGS[voiceStyle] || VOICE_STYLE_SETTINGS.natural;
+    const characterPitch = character ? character.voicePitch : 1;
+    const characterRate = character ? character.voiceRate : 1;
+    utter.pitch = Math.min(1.8, Math.max(0.6, characterPitch * style.pitch));
+    utter.rate = Math.min(1.5, Math.max(0.7, characterRate * style.rate));
     window.speechSynthesis.speak(utter);
   } catch {
     // speech synthesis unavailable on restricted webviews
