@@ -239,6 +239,11 @@ export default function App() {
     if (lastSpokenSceneRef.current === activeScene.id) return;
     lastSpokenSceneRef.current = activeScene.id;
     setSelectedSceneId(activeScene.id);
+    elevenAudioRef.current?.pause();
+    if (elevenAudioUrlRef.current) {
+      URL.revokeObjectURL(elevenAudioUrlRef.current);
+      elevenAudioUrlRef.current = null;
+    }
 
     if (activeScene.narratorEnabled && activeScene.dialogue.trim()) {
       const speaker =
@@ -262,7 +267,9 @@ export default function App() {
           };
           await audio.play();
         })
-        .catch(() => speakWithFallback());
+        .catch(() => {
+          if (lastSpokenSceneRef.current === activeScene.id) speakWithFallback();
+        });
     }
   }, [isPlaying, voiceOverEnabled, playheadInfo.segment?.scene.id, characters, selectedVoiceURI]);
 
