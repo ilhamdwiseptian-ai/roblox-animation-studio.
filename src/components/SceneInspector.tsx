@@ -460,6 +460,45 @@ export function SceneInspector({
                         </div>
                       </div>
 
+                      <div className="space-y-2 rounded-lg border border-white/8 bg-[#171a21] p-2.5">
+                        <label className="flex min-h-8 items-center gap-2 text-xs font-medium text-slate-300">
+                          <input
+                            type="checkbox"
+                            checked={typeof actor.targetX === 'number' || typeof actor.targetZ === 'number'}
+                            onChange={(e) => updateActor(actor.id, e.target.checked
+                              ? { targetX: Math.max(-5, Math.min(5, actor.x + (actor.x <= 2 ? 2 : -2))), targetZ: actor.z }
+                              : { targetX: undefined, targetZ: undefined })}
+                            className="h-4 w-4 accent-orange-500"
+                          />
+                          Aktifkan perpindahan selama scene
+                        </label>
+                        {(typeof actor.targetX === 'number' || typeof actor.targetZ === 'number') && (
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="mb-1 flex justify-between text-[11px] text-slate-400">
+                                <span>Tujuan X</span>
+                                <span className="font-mono tabular-nums">{(actor.targetX ?? actor.x).toFixed(1)}</span>
+                              </label>
+                              <input type="range" min={-5} max={5} step={0.2}
+                                value={actor.targetX ?? actor.x}
+                                onChange={(e) => updateActor(actor.id, { targetX: Number(e.target.value) })}
+                                className="w-full" />
+                            </div>
+                            <div>
+                              <label className="mb-1 flex justify-between text-[11px] text-slate-400">
+                                <span>Tujuan Z</span>
+                                <span className="font-mono tabular-nums">{(actor.targetZ ?? actor.z).toFixed(1)}</span>
+                              </label>
+                              <input type="range" min={-4} max={4} step={0.2}
+                                value={actor.targetZ ?? actor.z}
+                                onChange={(e) => updateActor(actor.id, { targetZ: Number(e.target.value) })}
+                                className="w-full" />
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-[10px] leading-relaxed text-slate-500">Karakter bergerak dari posisi awal menuju koordinat tujuan secara bertahap sepanjang durasi scene.</p>
+                      </div>
+
                       <div className="grid grid-cols-3 gap-2">
                         <div>
                           <label className="mb-0.5 flex justify-between text-[11px] text-slate-400">
