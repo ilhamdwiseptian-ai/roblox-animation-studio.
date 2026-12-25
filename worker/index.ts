@@ -220,9 +220,15 @@ export default {
         return json({
           ok: true,
           geminiConfigured: Boolean(env.GEMINI_API_KEY?.trim()),
-          model: env.GEMINI_MODEL || "gemini-3.8-flash",
+          // Safe diagnostics: expose binding names/presence only, never secret values.
+          geminiSecretBindingPresent: Object.prototype.hasOwnProperty.call(env, "GEMINI_API_KEY"),
+          geminiSecretLength: env.GEMINI_API_KEY?.trim().length || 0,
           elevenLabsConfigured: Boolean(env.ELEVENLABS_API_KEY?.trim()),
+          elevenLabsSecretBindingPresent: Object.prototype.hasOwnProperty.call(env, "ELEVENLABS_API_KEY"),
+          elevenLabsSecretLength: env.ELEVENLABS_API_KEY?.trim().length || 0,
           elevenLabsNarratorConfigured: Boolean(env.ELEVENLABS_NARRATOR_VOICE_ID?.trim()),
+          availableConfigBindings: Object.keys(env).filter((key) => /GEMINI|ELEVENLABS|FRONTEND_ORIGINS/i.test(key)),
+          model: env.GEMINI_MODEL || "gemini-3.8-flash",
           hosting: "cloudflare-workers",
         }, 200, cors);
       }
