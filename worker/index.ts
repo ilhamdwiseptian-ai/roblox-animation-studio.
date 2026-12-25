@@ -265,15 +265,19 @@ export default {
       }
 
       if (url.pathname === "/api/story/generate" && request.method === "POST") {
-        return json({
-          error: "AI Story Generator via Gemini belum dipasang pada Cloudflare Worker ini. Gunakan Generator Lokal sementara.",
-          code: "GEMINI_WORKER_NOT_CONFIGURED",
-        }, 501, cors);
+        const body = await request.json().catch(() => null);
+        const story = await generateGeminiStory(body, env);
+        return json(story, 200, cors);
       }
 
       return json({ error: "Endpoint tidak ditemukan." }, 404, cors);
     } catch (error) {
-      return json({ error: error instanceof Error ? error.message : "Kesalahan backend." }, 500, cors);
+      const typed = error as Error & { status?: number; code?: string };
+      const status = typeof typed.status === "number" ? typed.status : 500;
+      return json({
+        error: typed.message || "Kesalahan backend.",
+        ...(typed.code ? { code: typed.code } : {}),
+      }, status, cors);
     }
   },
 };
