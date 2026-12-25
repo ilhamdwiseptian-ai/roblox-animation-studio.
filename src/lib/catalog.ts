@@ -305,6 +305,11 @@ export const ASSET_LIBRARY: AssetCatalogItem[] = [
   { type: 'traffic_light', label: 'Lampu Lalu Lintas', category: 'dekorasi', defaultColor: '#22c55e', defaultScale: 1, description: 'Lampu lalu lintas tiga warna untuk jalan kota.' },
   { type: 'storefront', label: 'Toko Kota', category: 'bangunan', defaultColor: '#f97316', defaultScale: 1, description: 'Fasad toko blok dengan kanopi dan etalase.' },
   { type: 'street_food', label: 'Gerobak Makanan', category: 'properti', defaultColor: '#f59e0b', defaultScale: 1, description: 'Gerobak jajanan untuk pasar atau pinggir jalan.' },
+  { type: 'dog', label: 'Anjing Blok', category: 'alam', defaultColor: '#c08457', defaultScale: 0.8, description: 'Hewan pendamping bergaya blok untuk adegan petualangan.' },
+  { type: 'cat', label: 'Kucing Blok', category: 'alam', defaultColor: '#94a3b8', defaultScale: 0.7, description: 'Kucing kecil bergaya blok untuk adegan rumah atau kota.' },
+  { type: 'deer', label: 'Rusa Blok', category: 'alam', defaultColor: '#b77945', defaultScale: 0.95, description: 'Rusa bergaya blok untuk lingkungan hutan.' },
+  { type: 'bird', label: 'Burung Blok', category: 'alam', defaultColor: '#38bdf8', defaultScale: 0.55, description: 'Burung kecil bergaya blok untuk latar alam.' },
+  { type: 'wolf', label: 'Serigala Blok', category: 'alam', defaultColor: '#64748b', defaultScale: 0.9, description: 'Serigala bergaya blok untuk cerita hutan misteri.' },
 ];
 
 export const DEFAULT_CHARACTERS: CharacterProfile[] = [
