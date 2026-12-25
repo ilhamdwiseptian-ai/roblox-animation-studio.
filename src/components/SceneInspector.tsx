@@ -52,6 +52,7 @@ export function SceneInspector({
   const [tab, setTab] = useState<InspectorTab>('scene');
   const [newActorCharId, setNewActorCharId] = useState<string>(characters[0]?.id || '');
   const [newPropType, setNewPropType] = useState<AssetTypeId>('tree');
+  const [newAnimalType, setNewAnimalType] = useState<'dog' | 'cat' | 'deer' | 'bird' | 'wolf'>('dog');
 
 
   const maxAllowedForScene = Math.max(
@@ -76,6 +77,17 @@ export function SceneInspector({
       rotationY: 0,
       animation: 'talk',
       expression: ch.defaultExpression,
+    };
+    patch({ actors: [...scene.actors, actor] });
+  };
+
+  const addAnimalActor = () => {
+    const meta = getAssetMeta(newAnimalType);
+    const offset = (scene.actors.length - 1) * 1.25;
+    const actor: SceneActor = {
+      id: makeId('animal'), characterId: '', kind: 'animal', animalType: newAnimalType,
+      animalColor: meta.defaultColor, x: Math.max(-4, Math.min(4, offset)), z: 0,
+      rotationY: 0, animation: 'walk', expression: 'happy',
     };
     patch({ actors: [...scene.actors, actor] });
   };
@@ -117,7 +129,7 @@ export function SceneInspector({
 
   const speakerChar =
     characters.find((c) => c.id === scene.speakerId) ||
-    characters.find((c) => c.id === scene.actors[0]?.characterId);
+    characters.find((c) => c.id === scene.actors.find((actor) => actor.kind !== 'animal')?.characterId);
 
   return (
     <div className="flex flex-col rounded-2xl border border-white/10 bg-[#171a21]">
@@ -391,6 +403,24 @@ export function SceneInspector({
               </button>
             </div>
 
+            <div className="flex gap-2">
+              <select
+                aria-label="Pilih hewan untuk ditambahkan"
+                value={newAnimalType}
+                onChange={(e) => setNewAnimalType(e.target.value as typeof newAnimalType)}
+                className="h-11 flex-1 rounded-xl border border-white/12 bg-[#0f1115] px-3 text-xs text-white"
+              >
+                <option value="dog">Anjing</option>
+                <option value="cat">Kucing</option>
+                <option value="deer">Rusa</option>
+                <option value="bird">Burung</option>
+                <option value="wolf">Serigala</option>
+              </select>
+              <button type="button" onClick={addAnimalActor} className="flex min-h-[44px] items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-300">
+                <Plus className="h-4 w-4" /> Tambah Hewan
+              </button>
+            </div>
+
             {scene.actors.length === 0 ? (
               <p className="rounded-xl border border-white/8 bg-[#0f1115] p-4 text-center text-xs text-slate-400">
                 Belum ada aktor di scene ini. Tambahkan karakter di atas.
@@ -407,13 +437,13 @@ export function SceneInspector({
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-white truncate">
-                            {ch?.name || 'Karakter'}
+                            {actor.kind === 'animal' ? ({ dog: 'Anjing', cat: 'Kucing', deer: 'Rusa', bird: 'Burung', wolf: 'Serigala' }[actor.animalType || 'dog']) : (ch?.name || 'Karakter')}
                           </p>
-                          <p className="text-[11px] text-slate-400">{ch?.role || 'Pemeran'}</p>
+                          <p className="text-[11px] text-slate-400">{actor.kind === 'animal' ? 'Hewan pemeran' : (ch?.role || 'Pemeran')}</p>
                         </div>
                         <button
                           type="button"
-                          aria-label={`Hapus aktor ${ch?.name || 'karakter'}`}
+                          aria-label={`Hapus aktor ${actor.kind === 'animal' ? actor.animalType : (ch?.name || 'karakter')}`}
                           onClick={() => removeActor(actor.id)}
                           className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-white/10 text-slate-400 hover:text-rose-400"
                         >
