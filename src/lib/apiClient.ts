@@ -1,100 +1,17 @@
-import {
-  BackendStatusResponse,
-  StoryGenerateRequest,
-  StoryGenerateResponse,
-} from '../types/studio';
-
-const rawApiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
-const API_BASE =
-  /^https?:\/\//i.test(rawApiBase) || rawApiBase.startsWith('/')
-    ? rawApiBase
-    : '';
-
-function buildUrl(path: string): string {
-  return API_BASE ? `${API_BASE}${path}` : path;
+import { BackendStatusResponse, StoryGenerateRequest, StoryGenerateResponse } from '../types/studio';
+const KEY_STORAGE = 'roblox-studio-gemini-key';
+export function getGeminiApiKey(): string { try { return window.localStorage.getItem(KEY_STORAGE) || ''; } catch { return ''; } }
+export function saveGeminiApiKey(key: string): void { if (key.trim()) window.localStorage.setItem(KEY_STORAGE, key.trim()); else window.localStorage.removeItem(KEY_STORAGE); }
+export async function fetchBackendStatus(): Promise<BackendStatusResponse> { const key=getGeminiApiKey(); return { ok:Boolean(key), geminiConfigured:Boolean(key), model:'gemini-2.5-flash' }; }
+export class StoryApiError extends Error { code?: string; status:number; constructor(message:string,status:number,code?:string){super(message);this.name='StoryApiError';this.status=status;this.code=code;} }
+export async function requestAiStory(payload:StoryGenerateRequest):Promise<StoryGenerateResponse>{
+ const key=getGeminiApiKey(); if(!key) throw new StoryApiError('Gemini API Key belum dimasukkan.',401,'GEMINI_KEY_MISSING');
+ const prompt='Buat cerita animasi Roblox 3D bahasa Indonesia. Tema: '+payload.theme+'. Durasi maksimal '+payload.targetDuration+' detik. Environment: '+payload.style+'. Karakter: '+JSON.stringify(payload.characters)+'. Gunakan hanya characterId di daftar. Balas HANYA JSON valid dengan struktur: {"title":"judul","storySummary":"ringkasan","hook":"hook","description":"deskripsi","caption":"caption","hashtags":["#Roblox"],"bgmMood":"adventure","scenes":[{"title":"scene","duration":6,"environment":"sunset_obby","lighting":"sunset","camera":"wide","transition":"fade","dialogue":"dialog singkat","speakerName":"nama","actors":[{"kind":"character","characterId":"ID","x":0,"z":0,"rotationY":0,"targetX":1,"targetZ":0,"animation":"run","expression":"happy"}],"props":[{"assetType":"tree","x":2,"z":-2,"rotationY":0,"scale":1}]}]}. Buat 3-8 scene yang saling berhubungan, total durasi tidak melebihi target. Enum environment city_day,sunset_obby,night_mystery,school_yard,forest_camp,stage_studio; lighting day,sunset,night,studio; camera wide,closeup,orbit,low_angle,side_track,over_shoulder; transition cut,fade,zoom,slide; animation idle,walk,run,wave,jump,dance,talk,point,celebrate; expression happy,surprised,angry,sad,cool,neutral. Asset tree,pine_tree,rock,bush,house,portal,tower_block,car,skateboard,chest,trophy,table,street_lamp,campfire,fence,flag,star_orb,grass_patch,flower,mushroom,tent,bench,signpost,bridge,mountain,waterfall,boat,airplane,robot_npc,traffic_light,storefront,street_food,dog,cat,deer,bird,wolf,cow,pig,chicken,sheep,horse,barn,tractor,hay_bale,silo,windmill,water_trough,milk_can,vegetable_crate. Maksimal 4 aktor dan 10 props per scene.';
+ const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.8,maxOutputTokens:7000,responseMimeType:'application/json'}})});
+ const data=await res.json().catch(()=>({})) as {error?:{message?:string};candidates?:Array<{content?:{parts?:Array<{text?:string}>}}>};
+ if(!res.ok) throw new StoryApiError(data.error?.message||'Gemini gagal. Periksa API Key dan kuota.',res.status,'GEMINI_REQUEST_FAILED');
+ const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim(); try{return JSON.parse(raw) as StoryGenerateResponse;}catch{throw new StoryApiError('Format jawaban Gemini tidak terbaca. Coba lagi.',502,'INVALID_AI_JSON');}
 }
-
-export async function fetchBackendStatus(): Promise<BackendStatusResponse> {
-  try {
-    const res = await fetch(buildUrl('/api/status'), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) {
-      return { ok: false, geminiConfigured: false, model: 'gemini-helium' };
-    }
-    return (await res.json()) as BackendStatusResponse;
-  } catch {
-    return { ok: false, geminiConfigured: false, model: 'gemini-helium' };
-  }
-}
-
-export class StoryApiError extends Error {
-  code?: string;
-  status: number;
-
-  constructor(message: string, status: number, code?: string) {
-    super(message);
-    this.name = 'StoryApiError';
-    this.status = status;
-    this.code = code;
-  }
-}
-
-export async function requestAiStory(
-  payload: StoryGenerateRequest
-): Promise<StoryGenerateResponse> {
-  const res = await fetch(buildUrl('/api/story/generate'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  let data: Record<string, unknown> = {};
-  try {
-    data = (await res.json()) as Record<string, unknown>;
-  } catch {
-    data = {};
-  }
-
-  if (!res.ok) {
-    throw new StoryApiError(
-      typeof data.error === 'string'
-        ? data.error
-        : 'Gagal menghubungi server AI Story Generator.',
-      res.status,
-      typeof data.code === 'string' ? data.code : undefined
-    );
-  }
-
-  return data as unknown as StoryGenerateResponse;
-}
-
-
-export interface ElevenLabsVoice {
-  voice_id: string;
-  name: string;
-  category?: string;
-}
-
-export async function fetchElevenLabsVoices(): Promise<ElevenLabsVoice[]> {
-  const res = await fetch(buildUrl('/api/elevenlabs/voices'), {
-    headers: { Accept: 'application/json' },
-  });
-  const data = await res.json().catch(() => ({})) as { voices?: ElevenLabsVoice[]; error?: string };
-  if (!res.ok) throw new Error(data.error || 'Gagal mengambil daftar suara ElevenLabs.');
-  return data.voices || [];
-}
-
-export async function requestElevenLabsSpeech(text: string, voiceId: string): Promise<Blob> {
-  const res = await fetch(buildUrl('/api/elevenlabs/speech'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voiceId, modelId: 'eleven_multilingual_v2' }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({})) as { error?: string };
-    throw new Error(data.error || 'Gagal membuat audio ElevenLabs.');
-  }
-  return await res.blob();
-}
+export interface ElevenLabsVoice {voice_id:string;name:string;category?:string;}
+export async function fetchElevenLabsVoices():Promise<ElevenLabsVoice[]>{throw new Error('ElevenLabs belum diaktifkan.');}
+export async function requestElevenLabsSpeech(_text:string,_voiceId:string):Promise<Blob>{throw new Error('ElevenLabs belum diaktifkan.');}
