@@ -181,6 +181,7 @@ export interface BackendStatusResponse {
   geminiConfigured: boolean;
   model: string;
   elevenLabsConfigured?: boolean;
+  elevenLabsNarratorConfigured?: boolean;
 }
 
 export interface StoryGenerateRequest {
