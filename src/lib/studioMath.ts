@@ -706,6 +706,11 @@ export function validateImportedProject(raw: unknown): StudioProject | null {
       obj.bgmMood === 'upbeat' || obj.bgmMood === 'mystery' || obj.bgmMood === 'calm'
         ? obj.bgmMood
         : 'adventure',
+    storySummary: typeof obj.storySummary === 'string' ? obj.storySummary : undefined,
+    hook: typeof obj.hook === 'string' ? obj.hook : undefined,
+    description: typeof obj.description === 'string' ? obj.description : undefined,
+    caption: typeof obj.caption === 'string' ? obj.caption : undefined,
+    hashtags: Array.isArray(obj.hashtags) ? obj.hashtags.filter((tag): tag is string => typeof tag === 'string').slice(0, 12) : undefined,
     scenes,
     createdAt: now,
     updatedAt: now,
