@@ -52,7 +52,7 @@ export function SceneInspector({
   const [tab, setTab] = useState<InspectorTab>('scene');
   const [newActorCharId, setNewActorCharId] = useState<string>(characters[0]?.id || '');
   const [newPropType, setNewPropType] = useState<AssetTypeId>('tree');
-  const [newAnimalType, setNewAnimalType] = useState<'dog' | 'cat' | 'deer' | 'bird' | 'wolf'>('dog');
+  const [newAnimalType, setNewAnimalType] = useState<'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse'>('dog');
 
 
   const maxAllowedForScene = Math.max(
