@@ -215,6 +215,9 @@ export interface GeneratedSceneDraft {
   dialogue: string;
   speakerName?: string;
   actors: Array<{
+    kind?: 'character' | 'animal';
+    animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf';
+    animalColor?: string;
     characterId: string;
     x: number;
     z: number;
