@@ -229,7 +229,7 @@ export interface GeneratedSceneDraft {
   speakerName?: string;
   actors: Array<{
     kind?: 'character' | 'animal';
-    animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf';
+    animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse';
     animalColor?: string;
     characterId: string;
     x: number;
