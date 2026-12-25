@@ -13,6 +13,7 @@ import {
 } from '../lib/catalog';
 import { makeId } from '../lib/studioMath';
 import { speakDialogue } from '../lib/audioEngine';
+import { requestElevenLabsSpeech } from '../lib/apiClient';
 import { CharacterAvatarSvg } from './BlockyPreviews';
 
 interface CharacterManagerViewProps {
@@ -288,6 +289,43 @@ export function CharacterManagerView({
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-white/10 bg-[#0f1115] p-3">
+              <div>
+                <label htmlFor="char-elevenlabs-voice" className="mb-1 block text-xs font-medium text-slate-300">
+                  ElevenLabs Voice ID (opsional)
+                </label>
+                <input
+                  id="char-elevenlabs-voice"
+                  type="text"
+                  value={activeChar.elevenLabsVoiceId || ''}
+                  onChange={(e) => patchActive({ elevenLabsVoiceId: e.target.value.trim() || undefined })}
+                  placeholder="Masukkan Voice ID dari akun ElevenLabs"
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white placeholder:text-slate-500"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">Voice ID ini digunakan untuk dialog karakter ini. API Key tetap disimpan aman di server.</p>
+              </div>
+              <button
+                type="button"
+                disabled={!activeChar.elevenLabsVoiceId}
+                onClick={async () => {
+                  try {
+                    const audioBlob = await requestElevenLabsSpeech(`Halo, nama saya ${activeChar.name}. Saya adalah ${activeChar.role}.`, activeChar.elevenLabsVoiceId || '');
+                    const url = URL.createObjectURL(audioBlob);
+                    const audio = new Audio(url);
+                    audio.onended = () => URL.revokeObjectURL(url);
+                    audio.onerror = () => URL.revokeObjectURL(url);
+                    await audio.play();
+                  } catch (error) {
+                    window.alert(error instanceof Error ? error.message : 'Gagal memutar tes suara ElevenLabs.');
+                  }
+                }}
+                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-orange-500/15 text-xs font-semibold text-orange-200 disabled:opacity-40"
+              >
+                <Volume2 className="h-4 w-4" />
+                Tes Suara ElevenLabs
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/8">
