@@ -89,3 +89,5 @@ The asset library now includes additional Three.js Roblox-style assets such as g
 ## Validation
 
 GitHub Actions runs TypeScript checks, unit tests, and a production Vite build for pushes and pull requests. Android APK packaging remains a separate Capacitor build step.
+
+Cloudflare deployment update
