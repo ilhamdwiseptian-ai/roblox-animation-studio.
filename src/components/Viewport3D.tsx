@@ -571,6 +571,11 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
             {aspectRatio}
           </div>
 
+          {/* Camera navigation hint */}
+          <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-lg border border-white/10 bg-[#0f1115]/75 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 sm:block">
+            Geser / drag untuk memutar kamera
+          </div>
+
           {/* Subtitle overlay on tablet/desktop */}
           {showSubtitles && scene?.dialogue && (
             <div className="pointer-events-none hidden sm:flex absolute inset-x-3 bottom-3 justify-center">
