@@ -256,7 +256,7 @@ export default function App() {
         characters.find((c) => c.id === activeScene.speakerId) ||
         characters.find((c) => c.id === activeScene.actors[0]?.characterId);
       const voiceId = speaker?.elevenLabsVoiceId || '';
-      const speakWithFallback = () => speakDialogue(activeScene.dialogue, speaker, selectedVoiceURI);
+      const speakWithFallback = () => speakDialogue(activeScene.dialogue, speaker, selectedVoiceURI, activeScene.voiceStyle || 'natural');
       if (!voiceId && !backendStatus.elevenLabsNarratorConfigured) {
         speakWithFallback();
       } else void requestElevenLabsSpeech(activeScene.dialogue, voiceId)
