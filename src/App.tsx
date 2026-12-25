@@ -52,7 +52,7 @@ import {
   saveCharacter,
   saveProject,
 } from './lib/indexedDb';
-import { fetchBackendStatus, requestAiStory, requestElevenLabsSpeech } from './lib/apiClient';
+import { fetchBackendStatus, requestAiStory, requestElevenLabsSpeech, getGeminiApiKey, saveGeminiApiKey } from './lib/apiClient';
 import {
   ProceduralBgm,
   getAvailableVoices,
@@ -293,6 +293,7 @@ export default function App() {
     try {
       let newProject: StudioProject;
       if (opts.mode === 'gemini') {
+        if (!getGeminiApiKey()) { const entered = window.prompt('Masukkan Gemini API Key. Kunci disimpan hanya di perangkat ini:'); if (!entered?.trim()) throw new Error('Gemini API Key belum dimasukkan.'); saveGeminiApiKey(entered); }
         const aiResult = await requestAiStory({
           theme: opts.theme,
           targetDuration: opts.targetDuration,
