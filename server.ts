@@ -83,9 +83,10 @@ app.get('/api/elevenlabs/voices', async (_req: Request, res: Response) => {
 
 app.post('/api/elevenlabs/speech', async (req: Request, res: Response) => {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
-  const voiceId = typeof req.body?.voiceId === 'string' ? req.body.voiceId.trim() : '';
+  const requestedVoiceId = typeof req.body?.voiceId === 'string' ? req.body.voiceId.trim() : '';
+  const voiceId = requestedVoiceId || (process.env.ELEVENLABS_NARRATOR_VOICE_ID || '').trim();
   const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : 'eleven_multilingual_v2';
-  if (!text || text.length > 5000 || !voiceId || voiceId.length > 128) {
+  if (!text || text.length > 5000 || voiceId.length > 128) {
     res.status(400).json({ error: 'Teks wajib diisi (maksimal 5.000 karakter) dan Voice ID harus valid.' });
     return;
   }
