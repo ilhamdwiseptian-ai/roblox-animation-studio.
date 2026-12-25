@@ -880,6 +880,93 @@ export function buildSceneProp(prop: SceneProp): THREE.Group {
       }
       break;
     }
+    case 'dog':
+    case 'cat':
+    case 'deer':
+    case 'bird':
+    case 'wolf': {
+      const animalColor = prop.color || (
+        prop.assetType === 'dog' ? '#c08457' :
+        prop.assetType === 'cat' ? '#94a3b8' :
+        prop.assetType === 'deer' ? '#b77945' :
+        prop.assetType === 'bird' ? '#38bdf8' : '#64748b'
+      );
+      const coat = new THREE.MeshStandardMaterial({ color: animalColor, roughness: 0.82 });
+      const darkCoat = new THREE.MeshStandardMaterial({ color: prop.assetType === 'cat' ? '#475569' : '#6b4428', roughness: 0.9 });
+      const muzzle = new THREE.MeshStandardMaterial({ color: '#f1d5b8', roughness: 0.9 });
+      const eye = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.25 });
+      const body = new THREE.Mesh(
+        prop.assetType === 'bird' ? new THREE.BoxGeometry(0.8, 0.72, 1.15) : new THREE.BoxGeometry(1.05, 0.85, 1.55),
+        coat
+      );
+      body.position.y = prop.assetType === 'bird' ? 1.05 : 0.95;
+      body.castShadow = true;
+      g.add(makeContactShadow(0.9, 0.75, 0.3), body);
+      if (prop.assetType === 'bird') {
+        const wingGeo = new THREE.BoxGeometry(0.12, 0.5, 0.78);
+        for (const side of [-1, 1]) {
+          const wing = new THREE.Mesh(wingGeo, darkCoat);
+          wing.position.set(side * 0.43, 1.12, 0);
+          wing.rotation.z = side * -0.18;
+          g.add(wing);
+        }
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 4), new THREE.MeshStandardMaterial({ color: '#f59e0b' }));
+        beak.rotation.x = Math.PI / 2;
+        beak.position.set(0, 1.12, 0.72);
+        g.add(beak);
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.58, 4), darkCoat);
+        tail.rotation.x = -Math.PI / 2;
+        tail.position.set(0, 1.15, -0.78);
+        g.add(tail);
+      } else {
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.72), coat);
+        head.position.set(0, 1.55, 0.72);
+        head.castShadow = true;
+        g.add(head);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.3), muzzle);
+        nose.position.set(0, 1.38, 1.18);
+        g.add(nose);
+        for (const side of [-1, 1]) {
+          const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), eye);
+          eyeMesh.position.set(side * 0.2, 1.66, 1.095);
+          g.add(eyeMesh);
+          const ear = new THREE.Mesh(
+            prop.assetType === 'deer' ? new THREE.ConeGeometry(0.16, 0.7, 5) : new THREE.BoxGeometry(0.22, prop.assetType === 'cat' || prop.assetType === 'wolf' ? 0.5 : 0.36, 0.18),
+            prop.assetType === 'deer' ? darkCoat : coat
+          );
+          ear.position.set(side * 0.28, prop.assetType === 'deer' ? 2.0 : 1.98, 0.68);
+          if (prop.assetType === 'deer') ear.rotation.z = side * -0.42;
+          g.add(ear);
+        }
+        for (const side of [-1, 1]) {
+          for (const z of [-0.48, 0.48]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.24), darkCoat);
+            leg.position.set(side * 0.32, 0.32, z);
+            g.add(leg);
+          }
+        }
+        if (prop.assetType === 'deer') {
+          for (const side of [-1, 1]) {
+            const antler = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.62, 6), darkCoat);
+            antler.position.set(side * 0.22, 2.18, 0.64);
+            antler.rotation.z = side * -0.35;
+            g.add(antler);
+            const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.38, 6), darkCoat);
+            branch.position.set(side * 0.42, 2.36, 0.64);
+            branch.rotation.z = side * 0.9;
+            g.add(branch);
+          }
+        }
+        const tail = new THREE.Mesh(
+          prop.assetType === 'cat' ? new THREE.CylinderGeometry(0.06, 0.1, 0.9, 7) : new THREE.BoxGeometry(0.18, 0.18, 0.72),
+          darkCoat
+        );
+        tail.position.set(0, 1.15, -1.02);
+        tail.rotation.x = -0.45;
+        g.add(tail);
+      }
+      break;
+    }
     case 'star_orb': {
       const orb = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.62, 0),
