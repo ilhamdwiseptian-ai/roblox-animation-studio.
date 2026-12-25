@@ -707,6 +707,20 @@ export default function App() {
               </div>
             </div>
 
+            {(activeProject.storySummary || activeProject.hook || activeProject.description || activeProject.caption) && (
+              <section className="rounded-2xl border border-orange-500/20 bg-[#171a21] p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-orange-400" />
+                  <h2 className="text-sm font-bold text-white">AI Director · Rencana Konten</h2>
+                </div>
+                {activeProject.storySummary && <p className="text-sm leading-relaxed text-slate-300">{activeProject.storySummary}</p>}
+                {activeProject.hook && <div><p className="text-[10px] font-semibold uppercase tracking-wider text-orange-300">Hook pembuka</p><p className="mt-1 text-sm text-white">{activeProject.hook}</p></div>}
+                {activeProject.description && <div><label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Deskripsi</label><textarea value={activeProject.description} onChange={(e) => updateProjectState({ ...activeProject, description: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-white/10 bg-[#0f1115] p-2 text-xs leading-relaxed text-slate-200 focus:border-orange-500 focus:outline-none" /></div>}
+                {activeProject.caption && <div><label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Caption</label><textarea value={activeProject.caption} onChange={(e) => updateProjectState({ ...activeProject, caption: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-white/10 bg-[#0f1115] p-2 text-xs leading-relaxed text-slate-200 focus:border-orange-500 focus:outline-none" /></div>}
+                {activeProject.hashtags?.length ? <p className="text-xs leading-relaxed text-sky-300">{activeProject.hashtags.join(' ')}</p> : null}
+              </section>
+            )}
+
             {/* Studio layout: 3D Stage + Inspector */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-8 space-y-3">
