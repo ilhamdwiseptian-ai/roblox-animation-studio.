@@ -303,6 +303,11 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
         finalY,
         fz + Math.cos(yaw) * effDist
       );
+      // Slide transition offsets the camera horizontally during the scene edges.
+      // Keep the movement subtle so the characters remain inside the frame on mobile.
+      if (sceneDataRef.current.isPlaying && activeScene.transition === 'slide') {
+        _targetPos.x += (trans.slideX / 100) * Math.min(3.2, effDist * 0.28);
+      }
       _targetLook.set(fx, targetY, fz);
 
       camera.position.copy(_targetPos);
