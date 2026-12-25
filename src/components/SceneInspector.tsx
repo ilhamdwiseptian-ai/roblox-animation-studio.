@@ -52,7 +52,7 @@ export function SceneInspector({
   const [tab, setTab] = useState<InspectorTab>('scene');
   const [newActorCharId, setNewActorCharId] = useState<string>(characters[0]?.id || '');
   const [newPropType, setNewPropType] = useState<AssetTypeId>('tree');
-  const [voiceStyle, setVoiceStyle] = useState<VoiceStyleId>('natural');
+
 
   const maxAllowedForScene = Math.max(
     MIN_SCENE_DURATION,
@@ -346,7 +346,7 @@ export function SceneInspector({
 
               <div>
                 <label htmlFor="voice-style-select" className="mb-1 block text-[11px] font-medium text-slate-400">Gaya Narasi Gratis</label>
-                <select id="voice-style-select" value={voiceStyle} onChange={(e) => setVoiceStyle(e.target.value as VoiceStyleId)} className="h-10 w-full rounded-xl border border-white/12 bg-[#0f1115] px-3 text-xs text-white focus:border-orange-500 focus:outline-none">
+                <select id="voice-style-select" value={scene.voiceStyle || 'natural'} onChange={(e) => patch({ voiceStyle: e.target.value as VoiceStyleId })} className="h-10 w-full rounded-xl border border-white/12 bg-[#0f1115] px-3 text-xs text-white focus:border-orange-500 focus:outline-none">
                   <option value="natural">Natural — percakapan santai</option>
                   <option value="mystery">Misteri — rendah, pelan, tegang</option>
                   <option value="energetic">Energik — cepat, antusias, ceria</option>
@@ -356,7 +356,7 @@ export function SceneInspector({
               </div>
               <button
                 type="button"
-                onClick={() => speakDialogue(scene.dialogue, speakerChar, selectedVoiceURI, voiceStyle)}
+                onClick={() => speakDialogue(scene.dialogue, speakerChar, selectedVoiceURI, scene.voiceStyle || 'natural')}
                 className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#1f242e] px-3 text-xs font-medium text-slate-100 transition-colors hover:bg-[#2a3140]"
               >
                 <Volume2 className="h-4 w-4 text-orange-400" />
