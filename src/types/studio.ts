@@ -61,7 +61,8 @@ export type AssetCategoryId =
   | 'kendaraan'
   | 'properti'
   | 'dekorasi'
-  | 'efek';
+  | 'efek'
+  | 'peternakan';
 
 export type AssetTypeId =
   | 'tree'
