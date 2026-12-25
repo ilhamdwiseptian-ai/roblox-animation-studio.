@@ -225,6 +225,13 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       // Animate dynamic props (portal, campfire flame, floating star orb, flag)
       const propsGroup = propsGroupRef.current;
       if (propsGroup) {
+        for (const animal of propsGroup.children) {
+          const kind = animal.userData.assetType as string | undefined;
+          if (kind === 'dog' || kind === 'cat' || kind === 'deer' || kind === 'bird' || kind === 'wolf') {
+            animal.position.y = Math.sin(currentTime * (kind === 'bird' ? 5 : 2.8) + animal.position.x) * (kind === 'bird' ? 0.18 : 0.035);
+            animal.rotation.y += Math.sin(currentTime * 1.4 + animal.position.z) * 0.0018;
+          }
+        }
         propsGroup.traverse((obj) => {
           if (obj.name === 'animatedPortalCore') {
             obj.rotation.z = currentTime * 1.4;
