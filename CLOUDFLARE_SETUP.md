@@ -28,7 +28,7 @@ The frontend build must know the public Worker URL:
 VITE_API_BASE_URL=https://roblox-animation-studio-api.<your-subdomain>.workers.dev
 ```
 
-Set this as a build environment variable in the hosting/build environment before creating the APK. Then rebuild the web app, run `npx cap sync android`, and create a new APK. Do not set the secret API keys as frontend variables.
+In GitHub open Settings > Secrets and variables > Actions > Variables > New repository variable. Set the name to `VITE_API_BASE_URL` and the value to your full Worker URL. The Android APK workflow now reads this variable automatically when it builds the frontend. Push any new commit or rerun the Android APK workflow after setting it. Do not set the secret API keys as frontend variables.
 
 ## Test endpoints
 
