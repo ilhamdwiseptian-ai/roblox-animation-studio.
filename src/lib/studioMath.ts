@@ -604,12 +604,16 @@ export function buildProjectFromAiResponse(
 
   const scenes: SceneItem[] = ai.scenes.map((draft, i) => {
     const actors: SceneActor[] = (draft.actors || []).slice(0, 4).map((a, idx) => {
-      const charId = validCharIds.has(a.characterId)
+      const isAnimal = a.kind === 'animal' && Boolean(a.animalType);
+      const charId = isAnimal ? '' : validCharIds.has(a.characterId)
         ? a.characterId
         : characters[idx % characters.length]?.id || fallbackChar.id;
       return {
         id: makeId('actor'),
         characterId: charId,
+        kind: isAnimal ? 'animal' : 'character',
+        animalType: isAnimal ? a.animalType : undefined,
+        animalColor: isAnimal ? a.animalColor : undefined,
         x: clamp(Number(a.x) || (idx - 0.5) * 2.2, -5, 5),
         z: clamp(Number(a.z) || 0, -4, 4),
         rotationY: clamp(Number(a.rotationY) || 0, -180, 180),
@@ -624,6 +628,7 @@ export function buildProjectFromAiResponse(
       actors.push({
         id: makeId('actor'),
         characterId: fallbackChar.id,
+        kind: 'character',
         x: 0,
         z: 0,
         rotationY: 0,
@@ -655,7 +660,7 @@ export function buildProjectFromAiResponse(
       cameraDistance: draft.camera === 'closeup' ? 6.5 : 9.6,
       transition: draft.transition || 'fade',
       dialogue: (draft.dialogue || '').slice(0, 260),
-      speakerId: actors[0]?.characterId,
+      speakerId: actors.find((actor) => actor.kind !== 'animal')?.characterId,
       narratorEnabled: true,
       actors,
       props,
