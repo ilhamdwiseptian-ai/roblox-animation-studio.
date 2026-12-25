@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roblox-animation-studio-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true
+}
