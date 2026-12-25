@@ -80,7 +80,22 @@ export type AssetTypeId =
   | 'campfire'
   | 'fence'
   | 'flag'
-  | 'star_orb';
+  | 'star_orb'
+  | 'grass_patch'
+  | 'flower'
+  | 'mushroom'
+  | 'tent'
+  | 'bench'
+  | 'signpost'
+  | 'bridge'
+  | 'mountain'
+  | 'waterfall'
+  | 'boat'
+  | 'airplane'
+  | 'robot_npc'
+  | 'traffic_light'
+  | 'storefront'
+  | 'street_food';
 
 export interface CharacterProfile {
   id: string;
