@@ -39,7 +39,7 @@ const CAMERAS = ["wide", "closeup", "orbit", "low_angle", "side_track", "over_sh
 const TRANSITIONS = ["cut", "fade", "zoom", "slide"];
 const ANIMATIONS = ["idle", "walk", "run", "wave", "jump", "dance", "talk", "point", "celebrate"];
 const EXPRESSIONS = ["happy", "surprised", "angry", "sad", "cool", "neutral"];
-const ASSETS = ["tree","pine_tree","rock","bush","house","portal","tower_block","car","skateboard","chest","trophy","table","street_lamp","campfire","fence","flag","star_orb","grass_patch","flower","mushroom","tent","bench","signpost","bridge","mountain","waterfall","boat","airplane","robot_npc","traffic_light","storefront","street_food","dog","cat","deer","bird","wolf"];
+const ASSETS = ["tree","pine_tree","rock","bush","house","portal","tower_block","car","skateboard","chest","trophy","table","street_lamp","campfire","fence","flag","star_orb","grass_patch","flower","mushroom","tent","bench","signpost","bridge","mountain","waterfall","boat","airplane","robot_npc","traffic_light","storefront","street_food","dog","cat","deer","bird","wolf","cow","pig","chicken","sheep","horse","barn","tractor","hay_bale","silo","windmill","water_trough","milk_can","vegetable_crate"];
 const MOODS = ["upbeat", "adventure", "mystery", "calm"];
 
 function safeEnum<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -79,7 +79,7 @@ Durasi total target maksimal ${duration} detik.
 Lingkungan awal pilihan pengguna: ${style}
 Karakter yang tersedia (gunakan hanya ID ini): ${JSON.stringify(characters)}
 Aset prop yang tersedia (gunakan hanya ID ini): ${ASSETS.join(", ")}
-Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh menjadi PEMERAN AKTIF: gunakan actor dengan kind='animal', animalType salah satu dog, cat, deer, bird, wolf, animalColor opsional, characterId kosong, dan tetap isi x,z,rotationY,targetX,targetZ,animation,expression. Hewan yang hanya menjadi latar boleh tetap dimasukkan sebagai props.
+Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh menjadi PEMERAN AKTIF: gunakan actor dengan kind='animal', animalType salah satu dog, cat, deer, bird, wolf, cow, pig, chicken, sheep, horse, animalColor opsional, characterId kosong, dan tetap isi x,z,rotationY,targetX,targetZ,animation,expression. Hewan yang hanya menjadi latar boleh tetap dimasukkan sebagai props.
 Keluarkan HANYA JSON valid tanpa markdown dengan struktur:
 {
 "title":"judul pendek menarik",
@@ -140,7 +140,7 @@ Buat 3 sampai 8 scene. Durasi scene 2-15 detik dan total tepat mendekati target 
       const a = rawActor && typeof rawActor === "object" ? rawActor as Record<string, unknown> : {};
       const kind = a.kind === "animal" ? "animal" : "character";
       const characterId = cleanText(a.characterId, 80);
-      const animalType = safeEnum(a.animalType, ["dog", "cat", "deer", "bird", "wolf"], "dog");
+      const animalType = safeEnum(a.animalType, ["dog", "cat", "deer", "bird", "wolf", "cow", "pig", "chicken", "sheep", "horse"], "cow");
       if (kind === "character" && !validIds.has(characterId)) return null;
       return {
         kind,
