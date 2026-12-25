@@ -906,6 +906,7 @@ export function buildSceneProp(prop: SceneProp): THREE.Group {
         const wingGeo = new THREE.BoxGeometry(0.12, 0.5, 0.78);
         for (const side of [-1, 1]) {
           const wing = new THREE.Mesh(wingGeo, darkCoat);
+          wing.name = `animalWing_${side}`;
           wing.position.set(side * 0.43, 1.12, 0);
           wing.rotation.z = side * -0.18;
           g.add(wing);
@@ -941,6 +942,7 @@ export function buildSceneProp(prop: SceneProp): THREE.Group {
         for (const side of [-1, 1]) {
           for (const z of [-0.48, 0.48]) {
             const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.24), darkCoat);
+            leg.name = `animalLeg_${side}_${z}`;
             leg.position.set(side * 0.32, 0.32, z);
             g.add(leg);
           }
@@ -961,6 +963,7 @@ export function buildSceneProp(prop: SceneProp): THREE.Group {
           prop.assetType === 'cat' ? new THREE.CylinderGeometry(0.06, 0.1, 0.9, 7) : new THREE.BoxGeometry(0.18, 0.18, 0.72),
           darkCoat
         );
+        tail.name = 'animalTail';
         tail.position.set(0, 1.15, -1.02);
         tail.rotation.x = -0.45;
         g.add(tail);
