@@ -5,6 +5,7 @@ import {
   Download,
   Home,
   Music,
+  Menu,
   Pause,
   Play,
   RotateCcw,
@@ -14,6 +15,8 @@ import {
   Users,
   Volume2,
   VolumeX,
+  X,
+  Sparkles,
 } from 'lucide-react';
 import {
   AspectRatio,
@@ -75,6 +78,7 @@ function getInitialTab(): AppTab {
 
 export default function App() {
   const [tab, setTab] = useState<AppTab>(getInitialTab);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string>('');
@@ -590,18 +594,15 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0f1115] text-slate-100">
+    <div className="min-h-screen bg-[#0f1115] text-slate-100">
       {/* Top Bar Contract: 3 clean zones, 56px height */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-8 border-b border-white/8 bg-[#0f1115]/95 px-4 sm:px-6 pt-safe">
-        <button
-          type="button"
-          onClick={() => setTab('dashboard')}
-          className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
-        >
-          BloxStudio
-        </button>
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-white/8 bg-[#0f1115]/95 px-3 sm:px-6 pt-safe">
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label="Buka menu" onClick={() => setSidebarOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#171a21] text-slate-200 lg:hidden"><Menu className="h-5 w-5" /></button>
+          <button type="button" onClick={() => setTab('dashboard')} className="flex items-center gap-2 text-base font-bold tracking-tight text-white sm:text-lg"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400"><Clapperboard className="h-4 w-4" /></span><span>ROBLOX <span className="text-orange-400">STUDIO</span></span></button>
+        </div>
 
-        <nav className="hidden lg:flex items-center gap-6" aria-label="Navigasi Utama">
+        <nav className="hidden" aria-label="Navigasi Utama">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -644,8 +645,16 @@ export default function App() {
         </div>
       </header>
 
+      {/* Desktop sidebar */}
+      <aside className="fixed bottom-0 left-0 top-14 z-30 hidden w-64 flex-col border-r border-white/8 bg-[#12151c] lg:flex">
+        <div className="border-b border-white/8 p-5"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-500"><Sparkles className="h-4 w-4 text-orange-400" /> Creative workspace</div><p className="mt-2 text-sm font-semibold text-white">AI Animation Studio</p><p className="mt-1 text-xs text-slate-500">Roblox 3D · Max 60 seconds</p></div>
+        <div className="px-3 pt-5"><p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Workspace</p>{navItems.map((item) => { const Icon = item.icon; const active = tab === item.id; return <button key={item.id} type="button" onClick={() => setTab(item.id)} className={"mb-1 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium " + (active ? "bg-orange-500/12 text-orange-300" : "text-slate-400 hover:bg-white/5 hover:text-white")}><Icon className="h-4 w-4" />{item.label}{active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-orange-400" />}</button>; })}</div>
+        <div className="mt-auto border-t border-white/8 p-4"><div className="rounded-xl border border-white/8 bg-[#191e28] p-3"><p className="text-xs font-semibold text-slate-200">Studio status</p><p className="mt-2 text-[11px] text-slate-500">Generator lokal siap digunakan.</p><p className="mt-2 text-[11px] text-emerald-400">● Local workspace</p></div></div>
+      </aside>
+      {sidebarOpen && <div className="fixed inset-0 z-50 lg:hidden"><button type="button" aria-label="Tutup menu" onClick={() => setSidebarOpen(false)} className="absolute inset-0 bg-black/65" /><aside className="relative flex h-full w-72 flex-col border-r border-white/10 bg-[#12151c] shadow-2xl"><div className="flex items-center justify-between border-b border-white/8 p-4"><div><p className="text-sm font-bold text-white">ROBLOX <span className="text-orange-400">STUDIO</span></p><p className="mt-1 text-[11px] text-slate-500">Creative workspace</p></div><button type="button" onClick={() => setSidebarOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-slate-300"><X className="h-4 w-4" /></button></div><div className="p-3"><p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Workspace</p>{navItems.map((item) => { const Icon = item.icon; const active = tab === item.id; return <button key={item.id} type="button" onClick={() => { setTab(item.id); setSidebarOpen(false); }} className={"mb-1 flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium " + (active ? "bg-orange-500/12 text-orange-300" : "text-slate-400 hover:bg-white/5")}><Icon className="h-5 w-5" />{item.label}</button>; })}</div><div className="mt-auto border-t border-white/8 p-4 text-xs text-slate-500">Roblox 3D · Maks. 60 detik</div></aside></div>}
+
       {/* Main content area */}
-      <main className="flex-1 pb-20 lg:pb-8">
+      <main className="min-h-[calc(100vh-56px)] pb-8 lg:ml-64">
         {tab === 'dashboard' && (
           <DashboardView
             projects={projects}
@@ -877,30 +886,6 @@ export default function App() {
           />
         )}
       </main>
-
-      {/* Mobile Bottom Tab Bar (56px, total sticky 112px <= 15% of 844px) */}
-      <nav
-        aria-label="Navigasi Bawah"
-        className="fixed bottom-0 left-0 right-0 z-30 grid h-14 grid-cols-4 border-t border-white/10 bg-[#0f1115]/95 lg:hidden pb-safe"
-      >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active ? 'text-orange-400' : 'text-slate-400'
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Toast Notice */}
       {notice && (
