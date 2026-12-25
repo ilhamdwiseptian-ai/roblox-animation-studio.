@@ -150,31 +150,6 @@ export function createConnectedScene(
 
   if (!previousScene) {
     const firstChar = availableCharacters[0] || DEFAULT_CHARACTERS[0];
-    // Deterministic layout pass: keep actors separated and move props out of their immediate performance area.
-    actors.forEach((actor, index) => {
-      for (let prior = 0; prior < index; prior += 1) {
-        const other = actors[prior];
-        const dx = actor.x - other.x;
-        const dz = actor.z - other.z;
-        if (Math.hypot(dx, dz) < 1.65) {
-          actor.x = clamp(actor.x + (index % 2 === 0 ? 1 : -1) * 1.35, -5, 5);
-          actor.z = clamp(actor.z + 0.45, -4, 4);
-          if (typeof actor.targetX === 'number') {
-            actor.targetX = clamp(actor.targetX + (index % 2 === 0 ? 1 : -1) * 1.35, -5, 5);
-          }
-        }
-      }
-    });
-    props.forEach((prop) => {
-      const tooClose = actors.some((actor) => Math.hypot(prop.x - actor.x, prop.z - actor.z) < 1.8);
-      if (tooClose) {
-        prop.z = clamp(prop.z - 2.4, -7, 4);
-        if (actors.some((actor) => Math.hypot(prop.x - actor.x, prop.z - actor.z) < 1.35)) {
-          prop.x = clamp(prop.x + (prop.x >= 0 ? -2.2 : 2.2), -7, 7);
-        }
-      }
-    });
-
     return {
       id: makeId('scene'),
       title: 'Pembukaan',
@@ -648,6 +623,24 @@ export function buildProjectFromAiResponse(
         rotationY: clamp(Number(p.rotationY) || 0, -180, 180),
         scale: clamp(Number(p.scale) || meta.defaultScale, 0.5, 2.2),
       };
+    });
+
+    // Keep the cast visually separated and move scenery away from the performance area.
+    actors.forEach((actor, index) => {
+      for (let prior = 0; prior < index; prior += 1) {
+        const other = actors[prior];
+        if (Math.hypot(actor.x - other.x, actor.z - other.z) < 1.65) {
+          const shift = (index % 2 === 0 ? 1 : -1) * 1.35;
+          actor.x = clamp(actor.x + shift, -5, 5);
+          actor.z = clamp(actor.z + 0.45, -4, 4);
+          if (typeof actor.targetX === 'number') actor.targetX = clamp(actor.targetX + shift, -5, 5);
+        }
+      }
+    });
+    props.forEach((prop) => {
+      if (actors.some((actor) => Math.hypot(prop.x - actor.x, prop.z - actor.z) < 1.8)) {
+        prop.z = clamp(prop.z - 2.4, -7, 4);
+      }
     });
 
     return {
