@@ -61,7 +61,8 @@ export type AssetCategoryId =
   | 'kendaraan'
   | 'properti'
   | 'dekorasi'
-  | 'efek';
+  | 'efek'
+  | 'peternakan';
 
 export type AssetTypeId =
   | 'tree'
@@ -80,7 +81,40 @@ export type AssetTypeId =
   | 'campfire'
   | 'fence'
   | 'flag'
-  | 'star_orb';
+  | 'star_orb'
+  | 'grass_patch'
+  | 'flower'
+  | 'mushroom'
+  | 'tent'
+  | 'bench'
+  | 'signpost'
+  | 'bridge'
+  | 'mountain'
+  | 'waterfall'
+  | 'boat'
+  | 'airplane'
+  | 'robot_npc'
+  | 'traffic_light'
+  | 'storefront'
+  | 'street_food'
+  | 'dog'
+  | 'cat'
+  | 'deer'
+  | 'bird'
+  | 'wolf'
+  | 'cow'
+  | 'pig'
+  | 'chicken'
+  | 'sheep'
+  | 'horse'
+  | 'barn'
+  | 'tractor'
+  | 'hay_bale'
+  | 'silo'
+  | 'windmill'
+  | 'water_trough'
+  | 'milk_can'
+  | 'vegetable_crate';
 
 export interface CharacterProfile {
   id: string;
@@ -95,12 +129,16 @@ export interface CharacterProfile {
   defaultExpression: FacialExpressionId;
   voicePitch: number;
   voiceRate: number;
+  elevenLabsVoiceId?: string;
   createdAt: string;
 }
 
 export interface SceneActor {
   id: string;
   characterId: string;
+  kind?: 'character' | 'animal';
+  animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse';
+  animalColor?: string;
   x: number;
   z: number;
   rotationY: number; // degrees
@@ -131,6 +169,7 @@ export interface SceneItem {
   cameraDistance: number;
   transition: TransitionType;
   dialogue: string;
+  voiceStyle?: 'natural' | 'mystery' | 'energetic' | 'educational';
   speakerId?: string;
   narratorEnabled: boolean;
   actors: SceneActor[];
@@ -147,6 +186,11 @@ export interface StudioProject {
   bgmEnabled: boolean;
   bgmMood: 'upbeat' | 'adventure' | 'mystery' | 'calm';
   scenes: SceneItem[];
+  storySummary?: string;
+  hook?: string;
+  description?: string;
+  caption?: string;
+  hashtags?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -164,6 +208,8 @@ export interface BackendStatusResponse {
   ok: boolean;
   geminiConfigured: boolean;
   model: string;
+  elevenLabsConfigured?: boolean;
+  elevenLabsNarratorConfigured?: boolean;
 }
 
 export interface StoryGenerateRequest {
@@ -183,6 +229,9 @@ export interface GeneratedSceneDraft {
   dialogue: string;
   speakerName?: string;
   actors: Array<{
+    kind?: 'character' | 'animal';
+    animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse';
+    animalColor?: string;
     characterId: string;
     x: number;
     z: number;
@@ -203,6 +252,11 @@ export interface GeneratedSceneDraft {
 
 export interface StoryGenerateResponse {
   title: string;
+  storySummary?: string;
+  hook?: string;
+  description?: string;
+  caption?: string;
+  hashtags?: string[];
   bgmMood: 'upbeat' | 'adventure' | 'mystery' | 'calm';
   source: 'gemini';
   scenes: GeneratedSceneDraft[];

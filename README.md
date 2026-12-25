@@ -68,3 +68,26 @@ npm run build
    npx cap sync android
    npx cap open android
    ```
+
+
+## ElevenLabs voice integration
+
+The backend can use ElevenLabs for character dialogue and narration. Keep the API key on the server only.
+
+Set these environment variables on the backend host:
+
+- `ELEVENLABS_API_KEY`: your ElevenLabs API key.
+- `ELEVENLABS_NARRATOR_VOICE_ID` (optional): default voice ID for narrator lines when a scene has no assigned character voice.
+- `FRONTEND_ORIGINS` (optional): comma-separated list of hosted frontend origins allowed by CORS, for example `https://your-app.example`.
+
+In Character Manager, enter an ElevenLabs Voice ID for each character and use **Tes Suara ElevenLabs** to preview it. During scene playback, the assigned character voice is used when configured; otherwise the existing browser speech voice is used as fallback. Video export can prepare and mix configured ElevenLabs dialogue clips with the scene audio. ElevenLabs usage is subject to the account's plan, quota, and billing.
+
+## Expanded procedural scene assets
+
+The asset library now includes additional Three.js Roblox-style assets such as grass, flowers, mushrooms, tents, benches, signposts, bridges, mountains, waterfalls, boats, aircraft, robot NPCs, traffic lights, storefronts, and food carts. Story generation is prompted to select a richer set of scene props while keeping them relevant to the story and avoiding actor obstruction.
+
+## Validation
+
+GitHub Actions runs TypeScript checks, unit tests, and a production Vite build for pushes and pull requests. Android APK packaging remains a separate Capacitor build step.
+
+Cloudflare deployment update

@@ -69,6 +69,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
     const propsGroupRef = useRef<THREE.Group | null>(null);
     const actorsGroupRef = useRef<THREE.Group | null>(null);
     const rigsRef = useRef<Map<string, RobloxRig>>(new Map());
+    const animalRigsRef = useRef<Map<string, THREE.Group>>(new Map());
     const lightsRef = useRef<{
       hemi: THREE.HemisphereLight;
       key: THREE.DirectionalLight;
@@ -152,7 +153,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       const actorSignature = activeScene.actors
         .map((a) => {
           const ch = chars.find((c) => c.id === a.characterId);
-          return `${a.id}:${a.characterId}:${a.expression}:${ch?.skinColor}:${ch?.shirtColor}:${ch?.pantsColor}:${ch?.hatStyle}:${ch?.hatColor}:${ch?.accessory}`;
+          return `${a.id}:${a.kind || 'character'}:${a.animalType || ''}:${a.animalColor || ''}:${a.characterId}:${a.expression}:${ch?.skinColor}:${ch?.shirtColor}:${ch?.pantsColor}:${ch?.hatStyle}:${ch?.hatColor}:${ch?.accessory}`;
         })
         .join('|');
       const propSignature = activeScene.props
@@ -167,8 +168,15 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
         actorsGroup.remove(actorsGroup.children[0]);
       }
       rigsRef.current.clear();
+      animalRigsRef.current.clear();
 
       for (const actor of activeScene.actors) {
+        if (actor.kind === 'animal' && actor.animalType) {
+          const animal = buildSceneProp({ id: actor.id, assetType: actor.animalType, label: actor.animalType, x: actor.x, z: actor.z, rotationY: actor.rotationY, scale: 1, color: actor.animalColor });
+          actorsGroup.add(animal);
+          animalRigsRef.current.set(actor.id, animal);
+          continue;
+        }
         const profile = chars.find((c) => c.id === actor.characterId) || chars[0];
         if (!profile) continue;
         const rig = buildRobloxCharacter(profile, actor.expression);
@@ -200,6 +208,29 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
 
       // Update animated actors
       for (const actor of activeScene.actors) {
+        if (actor.kind === 'animal' && actor.animalType) {
+          const animal = animalRigsRef.current.get(actor.id);
+          if (!animal) continue;
+          const hasAnimalMove = typeof actor.targetX === 'number' || typeof actor.targetZ === 'number';
+          const animalX = hasAnimalMove ? THREE.MathUtils.lerp(actor.x, typeof actor.targetX === 'number' ? actor.targetX : actor.x, progress) : actor.x;
+          const animalZ = hasAnimalMove ? THREE.MathUtils.lerp(actor.z, typeof actor.targetZ === 'number' ? actor.targetZ : actor.z, progress) : actor.z;
+          const gaitSpeed = actor.animation === 'run' ? 12 : actor.animation === 'walk' ? 7 : actor.animation === 'jump' ? 9 : 2.2;
+          const gait = Math.sin(currentTime * gaitSpeed);
+          const moving = actor.animation === 'walk' || actor.animation === 'run' || actor.animation === 'jump';
+          animal.position.set(animalX, actor.animation === 'jump' ? Math.abs(gait) * 0.32 : moving ? Math.abs(gait) * 0.055 : Math.sin(currentTime * 2) * 0.018, animalZ);
+          animal.rotation.y = THREE.MathUtils.degToRad(actor.rotationY || 0) + (hasAnimalMove ? Math.atan2((actor.targetX ?? actor.x) - actor.x, (actor.targetZ ?? actor.z) - actor.z) * 0.12 : Math.sin(currentTime * 1.2) * 0.035);
+          animal.traverse((part) => {
+            if (part.name.startsWith('animalLeg_')) {
+              const legIndex = part.name.endsWith('_-0.48') || part.name.startsWith('animalLeg_-1_') ? 1 : -1;
+              part.rotation.x = moving ? gait * 0.42 * legIndex : 0;
+            } else if (part.name.startsWith('animalWing_')) {
+              part.rotation.x = actor.animalType === 'bird' || actor.animalType === 'chicken' ? Math.sin(currentTime * 12) * 0.72 : 0;
+            } else if (part.name === 'animalTail') {
+              part.rotation.y = Math.sin(currentTime * 4.5) * 0.24;
+            }
+          });
+          continue;
+        }
         const rig = rigsRef.current.get(actor.id);
         if (!rig) continue;
 
@@ -225,6 +256,13 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       // Animate dynamic props (portal, campfire flame, floating star orb, flag)
       const propsGroup = propsGroupRef.current;
       if (propsGroup) {
+        for (const animal of propsGroup.children) {
+          const kind = animal.userData.assetType as string | undefined;
+          if (kind === 'dog' || kind === 'cat' || kind === 'deer' || kind === 'bird' || kind === 'wolf' || kind === 'cow' || kind === 'pig' || kind === 'chicken' || kind === 'sheep' || kind === 'horse') {
+            animal.position.y = Math.sin(currentTime * (kind === 'bird' ? 5 : 2.8) + animal.position.x) * (kind === 'bird' ? 0.18 : 0.035);
+            animal.rotation.y += Math.sin(currentTime * 1.4 + animal.position.z) * 0.0018;
+          }
+        }
         propsGroup.traverse((obj) => {
           if (obj.name === 'animatedPortalCore') {
             obj.rotation.z = currentTime * 1.4;
@@ -236,6 +274,8 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
             obj.rotation.y = currentTime * 2.2;
           } else if (obj.name === 'animatedFlag') {
             obj.rotation.y = Math.sin(currentTime * 5) * 0.2;
+          } else if (obj.name === 'farmWindmillBlade') {
+            obj.rotation.z = currentTime * 1.8;
           }
         });
       }
@@ -246,8 +286,9 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
       if (activeScene.actors.length > 0) {
         for (const a of activeScene.actors) {
           const rig = rigsRef.current.get(a.id);
-          fx += rig ? rig.root.position.x : a.x;
-          fz += rig ? rig.root.position.z : a.z;
+          const animal = animalRigsRef.current.get(a.id);
+          fx += rig ? rig.root.position.x : animal ? animal.position.x : a.x;
+          fz += rig ? rig.root.position.z : animal ? animal.position.z : a.z;
         }
         fx /= activeScene.actors.length;
         fz /= activeScene.actors.length;
@@ -303,6 +344,11 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
         finalY,
         fz + Math.cos(yaw) * effDist
       );
+      // Slide transition offsets the camera horizontally during the scene edges.
+      // Keep the movement subtle so the characters remain inside the frame on mobile.
+      if (sceneDataRef.current.isPlaying && activeScene.transition === 'slide') {
+        _targetPos.x += (trans.slideX / 100) * Math.min(3.2, effDist * 0.28);
+      }
       _targetLook.set(fx, targetY, fz);
 
       camera.position.copy(_targetPos);
@@ -569,6 +615,11 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
           {/* Aspect ratio guide label */}
           <div className="pointer-events-none absolute right-3 top-3 rounded-lg bg-[#0f1115]/80 px-2 py-1 font-mono text-[11px] tabular-nums text-slate-300 border border-white/10">
             {aspectRatio}
+          </div>
+
+          {/* Camera navigation hint */}
+          <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-lg border border-white/10 bg-[#0f1115]/75 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 sm:block">
+            Geser / drag untuk memutar kamera
           </div>
 
           {/* Subtitle overlay on tablet/desktop */}

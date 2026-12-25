@@ -26,7 +26,7 @@ import {
   getAssetMeta,
 } from '../lib/catalog';
 import { makeId } from '../lib/studioMath';
-import { getVoiceKey, speakDialogue } from '../lib/audioEngine';
+import { getVoiceKey, speakDialogue, VoiceStyleId } from '../lib/audioEngine';
 
 interface SceneInspectorProps {
   scene: SceneItem;
@@ -52,6 +52,8 @@ export function SceneInspector({
   const [tab, setTab] = useState<InspectorTab>('scene');
   const [newActorCharId, setNewActorCharId] = useState<string>(characters[0]?.id || '');
   const [newPropType, setNewPropType] = useState<AssetTypeId>('tree');
+  const [newAnimalType, setNewAnimalType] = useState<'dog' | 'cat' | 'deer' | 'bird' | 'wolf' | 'cow' | 'pig' | 'chicken' | 'sheep' | 'horse'>('dog');
+
 
   const maxAllowedForScene = Math.max(
     MIN_SCENE_DURATION,
@@ -75,6 +77,17 @@ export function SceneInspector({
       rotationY: 0,
       animation: 'talk',
       expression: ch.defaultExpression,
+    };
+    patch({ actors: [...scene.actors, actor] });
+  };
+
+  const addAnimalActor = () => {
+    const meta = getAssetMeta(newAnimalType);
+    const offset = (scene.actors.length - 1) * 1.25;
+    const actor: SceneActor = {
+      id: makeId('animal'), characterId: '', kind: 'animal', animalType: newAnimalType,
+      animalColor: meta.defaultColor, x: Math.max(-4, Math.min(4, offset)), z: 0,
+      rotationY: 0, animation: 'walk', expression: 'happy',
     };
     patch({ actors: [...scene.actors, actor] });
   };
@@ -116,7 +129,7 @@ export function SceneInspector({
 
   const speakerChar =
     characters.find((c) => c.id === scene.speakerId) ||
-    characters.find((c) => c.id === scene.actors[0]?.characterId);
+    characters.find((c) => c.id === scene.actors.find((actor) => actor.kind !== 'animal')?.characterId);
 
   return (
     <div className="flex flex-col rounded-2xl border border-white/10 bg-[#171a21]">
@@ -343,9 +356,19 @@ export function SceneInspector({
                 </div>
               </div>
 
+              <div>
+                <label htmlFor="voice-style-select" className="mb-1 block text-[11px] font-medium text-slate-400">Gaya Narasi Gratis</label>
+                <select id="voice-style-select" value={scene.voiceStyle || 'natural'} onChange={(e) => patch({ voiceStyle: e.target.value as VoiceStyleId })} className="h-10 w-full rounded-xl border border-white/12 bg-[#0f1115] px-3 text-xs text-white focus:border-orange-500 focus:outline-none">
+                  <option value="natural">Natural — percakapan santai</option>
+                  <option value="mystery">Misteri — rendah, pelan, tegang</option>
+                  <option value="energetic">Energik — cepat, antusias, ceria</option>
+                  <option value="educational">Edukasi — jelas, tenang, informatif</option>
+                </select>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Menggunakan suara TTS bawaan perangkat secara gratis. Kualitas dan pilihan suara mengikuti voice engine Android/browser yang terpasang.</p>
+              </div>
               <button
                 type="button"
-                onClick={() => speakDialogue(scene.dialogue, speakerChar, selectedVoiceURI)}
+                onClick={() => speakDialogue(scene.dialogue, speakerChar, selectedVoiceURI, scene.voiceStyle || 'natural')}
                 className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#1f242e] px-3 text-xs font-medium text-slate-100 transition-colors hover:bg-[#2a3140]"
               >
                 <Volume2 className="h-4 w-4 text-orange-400" />
@@ -380,6 +403,29 @@ export function SceneInspector({
               </button>
             </div>
 
+            <div className="flex gap-2">
+              <select
+                aria-label="Pilih hewan untuk ditambahkan"
+                value={newAnimalType}
+                onChange={(e) => setNewAnimalType(e.target.value as typeof newAnimalType)}
+                className="h-11 flex-1 rounded-xl border border-white/12 bg-[#0f1115] px-3 text-xs text-white"
+              >
+                <option value="dog">Anjing</option>
+                <option value="cat">Kucing</option>
+                <option value="deer">Rusa</option>
+                <option value="bird">Burung</option>
+                <option value="wolf">Serigala</option>
+                <option value="cow">Sapi</option>
+                <option value="pig">Babi</option>
+                <option value="chicken">Ayam</option>
+                <option value="sheep">Domba</option>
+                <option value="horse">Kuda</option>
+              </select>
+              <button type="button" onClick={addAnimalActor} className="flex min-h-[44px] items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-300">
+                <Plus className="h-4 w-4" /> Tambah Hewan
+              </button>
+            </div>
+
             {scene.actors.length === 0 ? (
               <p className="rounded-xl border border-white/8 bg-[#0f1115] p-4 text-center text-xs text-slate-400">
                 Belum ada aktor di scene ini. Tambahkan karakter di atas.
@@ -396,13 +442,13 @@ export function SceneInspector({
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-white truncate">
-                            {ch?.name || 'Karakter'}
+                            {actor.kind === 'animal' ? (({ dog: 'Anjing', cat: 'Kucing', deer: 'Rusa', bird: 'Burung', wolf: 'Serigala', cow: 'Sapi', pig: 'Babi', chicken: 'Ayam', sheep: 'Domba', horse: 'Kuda' } as Record<string, string>)[actor.animalType || 'dog']) : (ch?.name || 'Karakter')}
                           </p>
-                          <p className="text-[11px] text-slate-400">{ch?.role || 'Pemeran'}</p>
+                          <p className="text-[11px] text-slate-400">{actor.kind === 'animal' ? 'Hewan pemeran' : (ch?.role || 'Pemeran')}</p>
                         </div>
                         <button
                           type="button"
-                          aria-label={`Hapus aktor ${ch?.name || 'karakter'}`}
+                          aria-label={`Hapus aktor ${actor.kind === 'animal' ? actor.animalType : (ch?.name || 'karakter')}`}
                           onClick={() => removeActor(actor.id)}
                           className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-white/10 text-slate-400 hover:text-rose-400"
                         >
@@ -447,6 +493,45 @@ export function SceneInspector({
                             ))}
                           </select>
                         </div>
+                      </div>
+
+                      <div className="space-y-2 rounded-lg border border-white/8 bg-[#171a21] p-2.5">
+                        <label className="flex min-h-8 items-center gap-2 text-xs font-medium text-slate-300">
+                          <input
+                            type="checkbox"
+                            checked={typeof actor.targetX === 'number' || typeof actor.targetZ === 'number'}
+                            onChange={(e) => updateActor(actor.id, e.target.checked
+                              ? { targetX: Math.max(-5, Math.min(5, actor.x + (actor.x <= 2 ? 2 : -2))), targetZ: actor.z }
+                              : { targetX: undefined, targetZ: undefined })}
+                            className="h-4 w-4 accent-orange-500"
+                          />
+                          Aktifkan perpindahan selama scene
+                        </label>
+                        {(typeof actor.targetX === 'number' || typeof actor.targetZ === 'number') && (
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="mb-1 flex justify-between text-[11px] text-slate-400">
+                                <span>Tujuan X</span>
+                                <span className="font-mono tabular-nums">{(actor.targetX ?? actor.x).toFixed(1)}</span>
+                              </label>
+                              <input type="range" min={-5} max={5} step={0.2}
+                                value={actor.targetX ?? actor.x}
+                                onChange={(e) => updateActor(actor.id, { targetX: Number(e.target.value) })}
+                                className="w-full" />
+                            </div>
+                            <div>
+                              <label className="mb-1 flex justify-between text-[11px] text-slate-400">
+                                <span>Tujuan Z</span>
+                                <span className="font-mono tabular-nums">{(actor.targetZ ?? actor.z).toFixed(1)}</span>
+                              </label>
+                              <input type="range" min={-4} max={4} step={0.2}
+                                value={actor.targetZ ?? actor.z}
+                                onChange={(e) => updateActor(actor.id, { targetZ: Number(e.target.value) })}
+                                className="w-full" />
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-[10px] leading-relaxed text-slate-500">Karakter bergerak dari posisi awal menuju koordinat tujuan secara bertahap sepanjang durasi scene.</p>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">

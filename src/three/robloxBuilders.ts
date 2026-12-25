@@ -715,6 +715,389 @@ export function buildSceneProp(prop: SceneProp): THREE.Group {
       g.add(makeContactShadow(1.0, 1.0, 0.32), log1, log2, flame);
       break;
     }
+    case 'grass_patch': {
+      const grassMat = new THREE.MeshStandardMaterial({ color: prop.color || '#4caf50', roughness: 1 });
+      for (let i = 0; i < 9; i += 1) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.38 + (i % 3) * 0.08, 0.12), grassMat);
+        blade.position.set(((i % 3) - 1) * 0.42, 0.2, (Math.floor(i / 3) - 1) * 0.42);
+        blade.rotation.z = (i % 2 ? 1 : -1) * 0.12;
+        g.add(blade);
+      }
+      g.add(makeContactShadow(0.8, 0.8, 0.18));
+      break;
+    }
+    case 'flower': {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.9, 6), leafMat);
+      stem.position.y = 0.45;
+      const petalMat = new THREE.MeshStandardMaterial({ color: prop.color || '#ec4899', roughness: 0.6 });
+      const centerMat = new THREE.MeshStandardMaterial({ color: '#facc15' });
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), centerMat);
+      center.position.y = 1;
+      g.add(stem, center, makeContactShadow(0.35, 0.35, 0.2));
+      for (let i = 0; i < 5; i += 1) {
+        const petal = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.18), petalMat);
+        const a = (i / 5) * Math.PI * 2;
+        petal.position.set(Math.cos(a) * 0.24, 1, Math.sin(a) * 0.24);
+        g.add(petal);
+      }
+      break;
+    }
+    case 'mushroom': {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.9, 0.65, 8), new THREE.MeshStandardMaterial({ color: prop.color || '#ef4444', roughness: 0.7 }));
+      cap.position.y = 1.45;
+      const stem = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.0, 0.52), new THREE.MeshStandardMaterial({ color: '#fef3c7' }));
+      stem.position.y = 0.55;
+      g.add(makeContactShadow(0.8, 0.8, 0.2), stem, cap);
+      break;
+    }
+    case 'tent': {
+      const fabric = new THREE.MeshStandardMaterial({ color: prop.color || '#d97706', roughness: 0.9 });
+      const front = new THREE.Mesh(new THREE.ConeGeometry(1.65, 2.4, 4), fabric);
+      front.rotation.y = Math.PI / 4;
+      front.position.y = 1.2;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.08), barkMat);
+      door.position.set(0, 0.55, 0.9);
+      g.add(makeContactShadow(1.6, 1.4, 0.3), front, door);
+      break;
+    }
+    case 'bench': {
+      const wood = new THREE.MeshStandardMaterial({ color: prop.color || '#a47148', roughness: 0.8 });
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.18, 0.72), wood);
+      seat.position.y = 0.75;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.16), wood);
+      back.position.set(0, 1.18, -0.28);
+      g.add(makeContactShadow(1.5, 0.65, 0.25), seat, back);
+      for (const x of [-0.95, 0.95]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.55), darkMetal);
+        leg.position.set(x, 0.35, 0);
+        g.add(leg);
+      }
+      break;
+    }
+    case 'signpost': {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.8, 0.18), barkMat);
+      post.position.y = 1.4;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 0.16), new THREE.MeshStandardMaterial({ color: prop.color || '#facc15' }));
+      board.position.y = 2.35;
+      g.add(makeContactShadow(0.45, 0.45, 0.2), post, board);
+      break;
+    }
+    case 'bridge': {
+      const wood = new THREE.MeshStandardMaterial({ color: prop.color || '#a47148', roughness: 0.85 });
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 2.0), wood);
+      deck.position.y = 0.55;
+      g.add(deck);
+      for (let i = -2; i <= 2; i += 1) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.16), barkMat);
+        rail.position.set(i * 1.15, 0.95, 0.82);
+        g.add(rail);
+      }
+      break;
+    }
+    case 'mountain': {
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(3.2, 6.5, 7), new THREE.MeshStandardMaterial({ color: prop.color || '#64748b', roughness: 1 }));
+      peak.position.y = 3.2;
+      const snow = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.5, 7), new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.95 }));
+      snow.position.y = 5.1;
+      g.add(peak, snow);
+      break;
+    }
+    case 'waterfall': {
+      const waterMat = new THREE.MeshStandardMaterial({ color: prop.color || '#38bdf8', transparent: true, opacity: 0.82, roughness: 0.18, metalness: 0.15 });
+      const water = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.4, 0.35), waterMat);
+      water.position.y = 2.2;
+      const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.0, 0.22, 16), waterMat);
+      pool.position.y = 0.12;
+      g.add(water, pool);
+      break;
+    }
+    case 'boat': {
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 3.2), new THREE.MeshStandardMaterial({ color: prop.color || '#0ea5e9', roughness: 0.5 }));
+      hull.position.y = 0.45;
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.18, 0.5), barkMat);
+      seat.position.y = 0.82;
+      g.add(hull, seat);
+      break;
+    }
+    case 'airplane': {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 4.2), new THREE.MeshStandardMaterial({ color: prop.color || '#e2e8f0', metalness: 0.25, roughness: 0.45 }));
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 1.1), body.material);
+      wing.position.z = 0.3;
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.65), body.material);
+      tail.position.set(0, 0.35, -1.65);
+      g.add(body, wing, tail);
+      break;
+    }
+    case 'robot_npc': {
+      const metal = new THREE.MeshStandardMaterial({ color: prop.color || '#94a3b8', metalness: 0.65, roughness: 0.35 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 0.55), metal);
+      torso.position.y = 1.55;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.72, 0.72), metal);
+      head.position.y = 2.55;
+      const eyeMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 1.2 });
+      for (const x of [-0.2, 0.2]) {
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.08), eyeMat);
+        eye.position.set(x, 2.58, 0.4);
+        g.add(eye);
+      }
+      g.add(makeContactShadow(0.8, 0.7, 0.3), torso, head);
+      break;
+    }
+    case 'traffic_light': {
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.6, 0.16), darkMetal);
+      pole.position.y = 1.8;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.9, 0.5), darkMetal);
+      housing.position.y = 3.0;
+      g.add(pole, housing);
+      ['#ef4444', '#facc15', '#22c55e'].forEach((color, i) => {
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 }));
+        lamp.position.set(0, 3.55 - i * 0.55, 0.28);
+        g.add(lamp);
+      });
+      break;
+    }
+    case 'storefront': {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 2.5), new THREE.MeshStandardMaterial({ color: prop.color || '#f97316', roughness: 0.8 }));
+      wall.position.y = 1.4;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 0.08), new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.2, roughness: 0.15 }));
+      glass.position.set(0, 1.35, 1.28);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 0.9), new THREE.MeshStandardMaterial({ color: '#fef3c7' }));
+      canopy.position.set(0, 2.65, 1.35);
+      g.add(makeContactShadow(2.2, 1.7, 0.3), wall, glass, canopy);
+      break;
+    }
+    case 'street_food': {
+      const cart = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 1.2), new THREE.MeshStandardMaterial({ color: prop.color || '#f59e0b', roughness: 0.65 }));
+      cart.position.y = 0.95;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 1.5), new THREE.MeshStandardMaterial({ color: '#ef4444' }));
+      roof.position.y = 1.75;
+      g.add(makeContactShadow(1.4, 1.0, 0.28), cart, roof);
+      for (const x of [-0.65, 0.65]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 12), darkMetal);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, 0.22, 0.45);
+        g.add(wheel);
+      }
+      break;
+    }
+    case 'dog':
+    case 'cat':
+    case 'deer':
+    case 'bird':
+    case 'wolf':
+    case 'cow':
+    case 'pig':
+    case 'chicken':
+    case 'sheep':
+    case 'horse': {
+      const animalColor = prop.color || (
+        prop.assetType === 'dog' ? '#c08457' :
+        prop.assetType === 'cat' ? '#94a3b8' :
+        prop.assetType === 'deer' ? '#b77945' :
+        prop.assetType === 'bird' ? '#38bdf8' :
+        prop.assetType === 'cow' ? '#f8fafc' :
+        prop.assetType === 'pig' ? '#f9a8d4' :
+        prop.assetType === 'chicken' ? '#fef3c7' :
+        prop.assetType === 'sheep' ? '#f1f5f9' :
+        prop.assetType === 'horse' ? '#92400e' : '#64748b'
+      );
+      const coat = new THREE.MeshStandardMaterial({ color: animalColor, roughness: 0.82 });
+      const darkCoat = new THREE.MeshStandardMaterial({ color: prop.assetType === 'cat' ? '#475569' : prop.assetType === 'cow' ? '#1f2937' : '#6b4428', roughness: 0.9 });
+      const muzzle = new THREE.MeshStandardMaterial({ color: '#f1d5b8', roughness: 0.9 });
+      const eye = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.25 });
+      const body = new THREE.Mesh(
+        prop.assetType === 'bird' || prop.assetType === 'chicken'
+          ? new THREE.BoxGeometry(0.8, 0.72, 1.05)
+          : prop.assetType === 'horse'
+            ? new THREE.BoxGeometry(0.95, 1.0, 1.9)
+            : new THREE.BoxGeometry(1.05, prop.assetType === 'sheep' ? 1.05 : 0.85, 1.55),
+        coat
+      );
+      body.position.y = prop.assetType === 'bird' || prop.assetType === 'chicken' ? 1.05 : prop.assetType === 'sheep' ? 1.05 : 0.95;
+      body.castShadow = true;
+      g.add(makeContactShadow(0.9, 0.75, 0.3), body);
+      if (prop.assetType === 'bird' || prop.assetType === 'chicken') {
+        const wingGeo = new THREE.BoxGeometry(0.12, 0.5, 0.78);
+        for (const side of [-1, 1]) {
+          const wing = new THREE.Mesh(wingGeo, darkCoat);
+          wing.name = `animalWing_${side}`;
+          wing.position.set(side * 0.43, 1.12, 0);
+          wing.rotation.z = side * -0.18;
+          g.add(wing);
+        }
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 4), new THREE.MeshStandardMaterial({ color: '#f59e0b' }));
+        beak.rotation.x = Math.PI / 2;
+        beak.position.set(0, 1.12, 0.72);
+        g.add(beak);
+        if (prop.assetType === 'chicken') {
+          const comb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.16), new THREE.MeshStandardMaterial({ color: '#dc2626' }));
+          comb.position.set(0, 1.48, 0.35);
+          g.add(comb);
+        }
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.58, 4), darkCoat);
+        tail.rotation.x = -Math.PI / 2;
+        tail.position.set(0, 1.15, -0.78);
+        g.add(tail);
+      } else {
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.72), coat);
+        head.position.set(0, 1.55, 0.72);
+        head.castShadow = true;
+        g.add(head);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.3), muzzle);
+        nose.position.set(0, 1.38, 1.18);
+        g.add(nose);
+        for (const side of [-1, 1]) {
+          const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), eye);
+          eyeMesh.position.set(side * 0.2, 1.66, 1.095);
+          g.add(eyeMesh);
+          const ear = new THREE.Mesh(
+            prop.assetType === 'deer' || prop.assetType === 'cow' || prop.assetType === 'horse' ? new THREE.ConeGeometry(0.16, 0.7, 5) : new THREE.BoxGeometry(0.22, prop.assetType === 'cat' || prop.assetType === 'wolf' ? 0.5 : 0.36, 0.18),
+            prop.assetType === 'deer' ? darkCoat : coat
+          );
+          ear.position.set(side * 0.28, prop.assetType === 'deer' ? 2.0 : 1.98, 0.68);
+          if (prop.assetType === 'deer') ear.rotation.z = side * -0.42;
+          g.add(ear);
+        }
+        for (const side of [-1, 1]) {
+          for (const z of [-0.48, 0.48]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.24), darkCoat);
+            leg.name = `animalLeg_${side}_${z}`;
+            leg.position.set(side * 0.32, 0.32, z);
+            g.add(leg);
+          }
+        }
+        if (prop.assetType === 'deer' || prop.assetType === 'cow') {
+          for (const side of [-1, 1]) {
+            const antler = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.62, 6), darkCoat);
+            antler.position.set(side * 0.22, 2.18, 0.64);
+            antler.rotation.z = side * -0.35;
+            g.add(antler);
+            const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.38, 6), darkCoat);
+            branch.position.set(side * 0.42, 2.36, 0.64);
+            branch.rotation.z = side * 0.9;
+            g.add(branch);
+          }
+        }
+        const tail = new THREE.Mesh(
+          prop.assetType === 'cat' || prop.assetType === 'horse' ? new THREE.CylinderGeometry(0.06, 0.1, 0.9, 7) : new THREE.BoxGeometry(0.18, 0.18, 0.72),
+          darkCoat
+        );
+        tail.name = 'animalTail';
+        tail.position.set(0, 1.15, -1.02);
+        tail.rotation.x = -0.45;
+        g.add(tail);
+        if (prop.assetType === 'cow') {
+          for (const [x, z] of [[-0.34, 0.12], [0.32, -0.25]] as Array<[number, number]>) {
+            const spot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.12), darkCoat);
+            spot.position.set(x, 1.02, z);
+            g.add(spot);
+          }
+          const udder = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.42), muzzle);
+          udder.position.set(0, 0.48, -0.12);
+          g.add(udder);
+        } else if (prop.assetType === 'pig') {
+          const snout = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.3, 0.2), new THREE.MeshStandardMaterial({ color: '#f472b6' }));
+          snout.position.set(0, 1.38, 1.25);
+          g.add(snout);
+        } else if (prop.assetType === 'sheep') {
+          for (const [x, y, z] of [[-0.48, 1.35, 0], [0.48, 1.35, 0], [0, 1.5, -0.42], [0, 1.5, 0.42], [0, 1.5, 0]] as Array<[number, number, number]>) {
+            const wool = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), coat);
+            wool.position.set(x, y, z);
+            g.add(wool);
+          }
+        } else if (prop.assetType === 'horse') {
+          const mane = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.9, 0.35), darkCoat);
+          mane.position.set(0, 1.9, 0.5);
+          g.add(mane);
+        }
+      }
+      break;
+    }
+    case 'barn': {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.4, 3.8), new THREE.MeshStandardMaterial({ color: prop.color || '#b91c1c', roughness: 0.9 }));
+      wall.position.y = 1.7;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.0, 4), new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.85 }));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 4.2;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.35, 0.12), barkMat);
+      door.position.set(0, 1.15, 1.96);
+      g.add(makeContactShadow(2.8, 2.3, 0.3), wall, roof, door);
+      break;
+    }
+    case 'tractor': {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 2.4), new THREE.MeshStandardMaterial({ color: prop.color || '#eab308', roughness: 0.55 }));
+      body.position.y = 1.0;
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 1.1), body.material);
+      hood.position.set(0, 1.45, 0.9);
+      g.add(makeContactShadow(1.7, 1.7, 0.3), body, hood);
+      for (const z of [-0.75, 0.85]) for (const side of [-1, 1]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(z < 0 ? 0.62 : 0.42, z < 0 ? 0.62 : 0.42, 0.28, 12), darkMetal);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(side * 0.82, z < 0 ? 0.62 : 0.42, z);
+        g.add(wheel);
+      }
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.2, 8), darkMetal);
+      exhaust.position.set(0.42, 2.05, 0.7);
+      g.add(exhaust);
+      break;
+    }
+    case 'hay_bale': {
+      const hay = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 1.2), new THREE.MeshStandardMaterial({ color: prop.color || '#eab308', roughness: 1 }));
+      hay.position.y = 0.58;
+      g.add(makeContactShadow(1.0, 0.8, 0.25), hay);
+      break;
+    }
+    case 'silo': {
+      const metal = new THREE.MeshStandardMaterial({ color: prop.color || '#cbd5e1', metalness: 0.35, roughness: 0.5 });
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 4.6, 12), metal);
+      tank.position.y = 2.3;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.9, 12), darkMetal);
+      roof.position.y = 5.05;
+      g.add(makeContactShadow(1.25, 1.25, 0.25), tank, roof);
+      break;
+    }
+    case 'windmill': {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.7, 4.6, 8), new THREE.MeshStandardMaterial({ color: '#f8fafc' }));
+      tower.position.y = 2.3;
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), goldMat);
+      hub.position.set(0, 4.1, 0.4);
+      g.add(makeContactShadow(0.8, 0.8, 0.2), tower, hub);
+      for (let i = 0; i < 4; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.1, 0.12), new THREE.MeshStandardMaterial({ color: '#e2e8f0' }));
+        blade.position.set(0, 4.1, 0.48);
+        blade.rotation.z = (i * Math.PI) / 2;
+        blade.name = 'farmWindmillBlade';
+        g.add(blade);
+      }
+      break;
+    }
+    case 'water_trough': {
+      const tub = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 0.9), new THREE.MeshStandardMaterial({ color: prop.color || '#64748b', metalness: 0.35, roughness: 0.45 }));
+      tub.position.y = 0.55;
+      const water = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.68), new THREE.MeshStandardMaterial({ color: '#38bdf8', transparent: true, opacity: 0.8 }));
+      water.position.set(0, 0.9, 0);
+      g.add(makeContactShadow(1.6, 0.7, 0.2), tub, water);
+      break;
+    }
+    case 'milk_can': {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 1.2, 10), new THREE.MeshStandardMaterial({ color: prop.color || '#cbd5e1', metalness: 0.7, roughness: 0.28 }));
+      can.position.y = 0.7;
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.16, 10), goldMat);
+      lid.position.y = 1.38;
+      g.add(makeContactShadow(0.55, 0.55, 0.2), can, lid);
+      break;
+    }
+    case 'vegetable_crate': {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 1.2), new THREE.MeshStandardMaterial({ color: prop.color || '#16a34a', roughness: 0.9 }));
+      crate.position.y = 0.48;
+      g.add(makeContactShadow(1.0, 0.8, 0.2), crate);
+      for (let i = 0; i < 5; i++) {
+        const veg = new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 7), new THREE.MeshStandardMaterial({ color: i % 2 ? '#ef4444' : '#f97316' }));
+        veg.position.set(-0.55 + i * 0.27, 1.0, 0.08);
+        g.add(veg);
+      }
+      break;
+    }
     case 'star_orb': {
       const orb = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.62, 0),

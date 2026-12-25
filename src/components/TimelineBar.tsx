@@ -99,6 +99,16 @@ export function TimelineBar({
         </div>
       </div>
 
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[10px]">
+          <span className="font-medium uppercase tracking-wider text-slate-500">Pemakaian durasi proyek</span>
+          <span className="font-mono tabular-nums text-slate-400">{Math.round((totalDuration / MAX_PROJECT_DURATION) * 100)}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-[#0f1115]" role="progressbar" aria-label="Pemakaian durasi proyek" aria-valuemin={0} aria-valuemax={MAX_PROJECT_DURATION} aria-valuenow={totalDuration}>
+          <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all" style={{ width: `${Math.min(100, (totalDuration / MAX_PROJECT_DURATION) * 100)}%` }} />
+        </div>
+      </div>
+
       {/* Playhead scrubber */}
       <div className="space-y-1">
         <input

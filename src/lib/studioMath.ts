@@ -302,6 +302,11 @@ export function generateLocalStory(
     propA = 'pine_tree';
     propB = 'campfire';
     propC = 'chest';
+  } else if (lower.includes('peternak') || lower.includes('farm') || lower.includes('sapi') || lower.includes('ayam') || lower.includes('kuda')) {
+    bgmMood = 'calm';
+    propA = 'barn';
+    propB = 'hay_bale';
+    propC = 'tractor';
   }
 
   const templates: Array<Omit<SceneItem, 'id' | 'duration'>> = [
@@ -544,11 +549,46 @@ export function generateLocalStory(
           ? [0, 1, 2, 4, 5]
           : [0, 1, 2, 3, 4, 5];
 
-  const rawScenes: SceneItem[] = pickedIndices.map((idx) => ({
-    ...templates[idx],
-    id: makeId('scene'),
-    duration: perScene,
-  }));
+  const isFarmTheme = /peternak|farm|sapi|ayam|kuda|domba|kebun/i.test(cleanTheme);
+  const farmAnimals: Array<'cow' | 'pig' | 'chicken' | 'sheep' | 'horse'> = ['cow', 'chicken', 'pig', 'sheep', 'horse'];
+  const farmProps: AssetTypeId[] = ['barn', 'tractor', 'hay_bale', 'silo', 'windmill', 'water_trough', 'milk_can', 'vegetable_crate', 'fence', 'tree'];
+  const rawScenes: SceneItem[] = pickedIndices.map((idx, sceneIndex) => {
+    const base = templates[idx];
+    if (!isFarmTheme) return { ...base, id: makeId('scene'), duration: perScene };
+    const livestock: SceneActor[] = farmAnimals.slice(sceneIndex % 3, sceneIndex % 3 + 2).map((animalType, animalIndex) => ({
+      id: makeId('actor'),
+      kind: 'animal',
+      animalType,
+      characterId: '',
+      x: animalIndex === 0 ? -2.8 : 2.7,
+      z: 0.7 + animalIndex * 0.35,
+      rotationY: animalIndex === 0 ? 20 : -20,
+      targetX: animalIndex === 0 ? -1.2 : 1.2,
+      targetZ: 0.4,
+      animation: sceneIndex % 2 === 0 ? 'walk' : 'idle',
+      expression: 'happy',
+    }));
+    const props = farmProps.slice((sceneIndex * 2) % farmProps.length).concat(farmProps).slice(0, 8).map((assetType, propIndex) => ({
+      id: makeId('prop'),
+      assetType,
+      label: getAssetMeta(assetType).label,
+      x: [-6, -4.3, -2.6, -0.9, 0.9, 2.6, 4.3, 6][propIndex],
+      z: propIndex % 2 === 0 ? -2.8 : -3.8,
+      rotationY: propIndex * 13,
+      scale: assetType === 'barn' || assetType === 'tractor' ? 1.15 : 0.8 + (propIndex % 3) * 0.15,
+    }));
+    return {
+      ...base,
+      id: makeId('scene'),
+      duration: perScene,
+      title: ['Pagi di Peternakan', 'Memberi Makan Ternak', 'Traktor di Ladang', 'Mencari Anak Sapi', 'Panen Hasil Kebun', 'Senja di Lumbung'][sceneIndex] || base.title,
+      dialogue: sceneIndex === 0 ? 'Selamat datang di peternakan! Hari ini kita akan merawat hewan dan mengelola ladang.' : sceneIndex === 1 ? 'Ayo beri makan sapi, domba, dan ayam. Pastikan semua ternak mendapat air dan pakan.' : sceneIndex === 2 ? 'Traktor mulai bekerja di ladang. Kita harus mengumpulkan hasil panen sebelum sore.' : sceneIndex === 3 ? 'Seekor anak sapi tersesat di dekat pagar. Kita harus menemukannya bersama-sama!' : sceneIndex === 4 ? 'Keranjang sayuran sudah penuh. Peternakan kita semakin berkembang!' : 'Matahari mulai terbenam. Semua hewan kembali ke kandang dengan aman.',
+      actors: [...base.actors.slice(0, 2), ...livestock],
+      props,
+      environment: 'forest_camp',
+      lighting: sceneIndex >= 5 ? 'sunset' : 'day',
+    };
+  });
 
   const scenes = clampScenesToMaxDuration(rawScenes, MAX_PROJECT_DURATION);
   const now = new Date().toISOString();
@@ -579,12 +619,16 @@ export function buildProjectFromAiResponse(
 
   const scenes: SceneItem[] = ai.scenes.map((draft, i) => {
     const actors: SceneActor[] = (draft.actors || []).slice(0, 4).map((a, idx) => {
-      const charId = validCharIds.has(a.characterId)
+      const isAnimal = a.kind === 'animal' && Boolean(a.animalType);
+      const charId = isAnimal ? '' : validCharIds.has(a.characterId)
         ? a.characterId
         : characters[idx % characters.length]?.id || fallbackChar.id;
       return {
         id: makeId('actor'),
         characterId: charId,
+        kind: isAnimal ? 'animal' : 'character',
+        animalType: isAnimal ? a.animalType : undefined,
+        animalColor: isAnimal ? a.animalColor : undefined,
         x: clamp(Number(a.x) || (idx - 0.5) * 2.2, -5, 5),
         z: clamp(Number(a.z) || 0, -4, 4),
         rotationY: clamp(Number(a.rotationY) || 0, -180, 180),
@@ -599,6 +643,7 @@ export function buildProjectFromAiResponse(
       actors.push({
         id: makeId('actor'),
         characterId: fallbackChar.id,
+        kind: 'character',
         x: 0,
         z: 0,
         rotationY: 0,
@@ -620,6 +665,24 @@ export function buildProjectFromAiResponse(
       };
     });
 
+    // Keep the cast visually separated and move scenery away from the performance area.
+    actors.forEach((actor, index) => {
+      for (let prior = 0; prior < index; prior += 1) {
+        const other = actors[prior];
+        if (Math.hypot(actor.x - other.x, actor.z - other.z) < 1.65) {
+          const shift = (index % 2 === 0 ? 1 : -1) * 1.35;
+          actor.x = clamp(actor.x + shift, -5, 5);
+          actor.z = clamp(actor.z + 0.45, -4, 4);
+          if (typeof actor.targetX === 'number') actor.targetX = clamp(actor.targetX + shift, -5, 5);
+        }
+      }
+    });
+    props.forEach((prop) => {
+      if (actors.some((actor) => Math.hypot(prop.x - actor.x, prop.z - actor.z) < 1.8)) {
+        prop.z = clamp(prop.z - 2.4, -7, 4);
+      }
+    });
+
     return {
       id: makeId('scene'),
       title: (draft.title || `Adegan ${i + 1}`).slice(0, 50),
@@ -630,12 +693,31 @@ export function buildProjectFromAiResponse(
       cameraDistance: draft.camera === 'closeup' ? 6.5 : 9.6,
       transition: draft.transition || 'fade',
       dialogue: (draft.dialogue || '').slice(0, 260),
-      speakerId: actors[0]?.characterId,
+      speakerId: actors.find((actor) => actor.kind !== 'animal')?.characterId,
       narratorEnabled: true,
       actors,
       props,
     };
   });
+
+  // Carry each recurring cast member from the previous scene's final position.
+  const lastPositions = new Map<string, { x: number; z: number }>();
+  for (const scene of scenes) {
+    for (const actor of scene.actors) {
+      const castKey = actor.kind === 'animal'
+        ? `animal:${actor.animalType}`
+        : `character:${actor.characterId}`;
+      const previous = lastPositions.get(castKey);
+      if (previous) {
+        actor.x = previous.x;
+        actor.z = previous.z;
+      }
+      lastPositions.set(castKey, {
+        x: typeof actor.targetX === 'number' ? actor.targetX : actor.x,
+        z: typeof actor.targetZ === 'number' ? actor.targetZ : actor.z,
+      });
+    }
+  }
 
   const clamped = clampScenesToMaxDuration(scenes, MAX_PROJECT_DURATION);
   const now = new Date().toISOString();
@@ -648,6 +730,11 @@ export function buildProjectFromAiResponse(
     source: 'gemini',
     bgmEnabled: true,
     bgmMood: ai.bgmMood || 'adventure',
+    storySummary: ai.storySummary,
+    hook: ai.hook,
+    description: ai.description,
+    caption: ai.caption,
+    hashtags: ai.hashtags,
     scenes: clamped,
     createdAt: now,
     updatedAt: now,
@@ -701,6 +788,11 @@ export function validateImportedProject(raw: unknown): StudioProject | null {
       obj.bgmMood === 'upbeat' || obj.bgmMood === 'mystery' || obj.bgmMood === 'calm'
         ? obj.bgmMood
         : 'adventure',
+    storySummary: typeof obj.storySummary === 'string' ? obj.storySummary : undefined,
+    hook: typeof obj.hook === 'string' ? obj.hook : undefined,
+    description: typeof obj.description === 'string' ? obj.description : undefined,
+    caption: typeof obj.caption === 'string' ? obj.caption : undefined,
+    hashtags: Array.isArray(obj.hashtags) ? obj.hashtags.filter((tag): tag is string => typeof tag === 'string').slice(0, 12) : undefined,
     scenes,
     createdAt: now,
     updatedAt: now,

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
+import { getElevenLabsVoices, generateElevenLabsSpeech, isElevenLabsConfigured } from './server/elevenLabsService.ts';
 import {
   GEMINI_MODEL,
   generateStoryWithGemini,
@@ -24,6 +25,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://localhost',
   'http://localhost:3000',
   'http://localhost:5173',
+  ...(process.env.FRONTEND_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean),
 ]);
 
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -65,7 +67,39 @@ app.get('/api/status', (_req: Request, res: Response) => {
     ok: true,
     geminiConfigured: isGeminiConfigured(),
     model: GEMINI_MODEL,
+    elevenLabsConfigured: isElevenLabsConfigured(),
+    elevenLabsNarratorConfigured: Boolean((process.env.ELEVENLABS_NARRATOR_VOICE_ID || '').trim()),
   });
+});
+
+app.get('/api/elevenlabs/voices', async (_req: Request, res: Response) => {
+  try {
+    const voices = await getElevenLabsVoices();
+    res.json({ voices });
+  } catch (err: unknown) {
+    const e = err as { status?: number; message?: string };
+    res.status(e.status || 502).json({ error: e.message || 'Gagal mengambil daftar suara ElevenLabs.' });
+  }
+});
+
+app.post('/api/elevenlabs/speech', async (req: Request, res: Response) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  const requestedVoiceId = typeof req.body?.voiceId === 'string' ? req.body.voiceId.trim() : '';
+  const voiceId = requestedVoiceId || (process.env.ELEVENLABS_NARRATOR_VOICE_ID || '').trim();
+  const modelId = typeof req.body?.modelId === 'string' ? req.body.modelId.trim() : 'eleven_multilingual_v2';
+  if (!text || text.length > 5000 || !voiceId || voiceId.length > 128) {
+    res.status(400).json({ error: 'Teks wajib diisi (maksimal 5.000 karakter) dan Voice ID harus valid.' });
+    return;
+  }
+  try {
+    const audio = await generateElevenLabsSpeech({ text, voiceId, modelId });
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(Buffer.from(audio));
+  } catch (err: unknown) {
+    const e = err as { status?: number; message?: string };
+    res.status(e.status || 502).json({ error: e.message || 'Gagal membuat suara ElevenLabs.' });
+  }
 });
 
 app.post('/api/story/generate', async (req: Request, res: Response) => {
