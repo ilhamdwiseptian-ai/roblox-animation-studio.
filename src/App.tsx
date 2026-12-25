@@ -49,7 +49,7 @@ import {
   saveCharacter,
   saveProject,
 } from './lib/indexedDb';
-import { fetchBackendStatus, requestAiStory } from './lib/apiClient';
+import { fetchBackendStatus, requestAiStory, requestElevenLabsSpeech } from './lib/apiClient';
 import {
   ProceduralBgm,
   getAvailableVoices,
@@ -99,6 +99,8 @@ export default function App() {
   const viewportRef = useRef<Viewport3DHandle | null>(null);
   const bgmRef = useRef<ProceduralBgm | null>(null);
   const lastSpokenSceneRef = useRef<string>('');
+  const elevenAudioRef = useRef<HTMLAudioElement | null>(null);
+  const elevenAudioUrlRef = useRef<string | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
 
   const showNotice = useCallback((msg: string) => {
@@ -143,6 +145,8 @@ export default function App() {
     return () => {
       active = false;
       stopVoiceOver();
+      elevenAudioRef.current?.pause();
+      if (elevenAudioUrlRef.current) URL.revokeObjectURL(elevenAudioUrlRef.current);
       bgmRef.current?.stop();
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.removeEventListener?.('voiceschanged', syncVoices);
@@ -240,7 +244,23 @@ export default function App() {
       const speaker =
         characters.find((c) => c.id === activeScene.speakerId) ||
         characters.find((c) => c.id === activeScene.actors[0]?.characterId);
-      speakDialogue(activeScene.dialogue, speaker, selectedVoiceURI);
+      const voiceId = speaker?.elevenLabsVoiceId || '';
+      const speakWithFallback = () => speakDialogue(activeScene.dialogue, speaker, selectedVoiceURI);
+      void requestElevenLabsSpeech(activeScene.dialogue, voiceId)
+        .then(async (blob) => {
+          if (lastSpokenSceneRef.current !== activeScene.id) return;
+          if (elevenAudioUrlRef.current) URL.revokeObjectURL(elevenAudioUrlRef.current);
+          const url = URL.createObjectURL(blob);
+          elevenAudioUrlRef.current = url;
+          const audio = new Audio(url);
+          elevenAudioRef.current = audio;
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            if (elevenAudioUrlRef.current === url) elevenAudioUrlRef.current = null;
+          };
+          await audio.play();
+        })
+        .catch(() => speakWithFallback());
     }
   }, [isPlaying, voiceOverEnabled, playheadInfo.segment?.scene.id, characters, selectedVoiceURI]);
 
