@@ -1,44 +1,45 @@
-# Cloudflare Workers setup (no Render)
+# Cloudflare Workers setup (AI Story + Voice API)
 
-This Worker hosts the ElevenLabs API proxy. The ElevenLabs API key stays in Cloudflare Worker Secrets and is never shipped in the Android APK.
+This Worker proxies Gemini story generation and ElevenLabs voice generation. API keys stay server-side and are never bundled into the Android APK.
 
-## Deploy from the Cloudflare dashboard
+## Deploy the Worker
 
-1. Create/sign in to a Cloudflare account and open Workers & Pages.
-2. Create an application / Worker and connect this GitHub repository.
-3. Select branch `cloudflare/workers-elevenlabs`.
-4. Set the project root directory to the repository root.
-5. Set the deploy command to `npx wrangler deploy`. No build command is required for this Worker.
-6. Save and deploy. The Worker URL will look like `https://roblox-animation-studio-api.<your-subdomain>.workers.dev`.
+1. Open Cloudflare Dashboard > Workers & Pages.
+2. Create a Worker connected to this GitHub repository.
+3. Select branch `cloudflare/workers-elevenlabs` and repository root.
+4. Set deploy command to `npx wrangler deploy`.
+5. Deploy. The Worker URL looks like `https://roblox-animation-studio-api.<your-subdomain>.workers.dev`.
 
-## Add secrets
+## Add Worker secrets
 
-Open the Worker > Settings > Variables and Secrets > Add > Secret:
+Open Worker > Settings > Variables and Secrets > Add > Secret:
 
-- `ELEVENLABS_API_KEY`: paste the key from ElevenLabs.
+- `GEMINI_API_KEY`: required for AI Story Generator.
+- `ELEVENLABS_API_KEY`: optional, only needed for ElevenLabs voice generation.
 - `ELEVENLABS_NARRATOR_VOICE_ID`: optional default narrator voice ID.
-- `GEMINI_API_KEY`: optional; Gemini story generation is not yet implemented in this Worker.
 
-Never add secrets to GitHub source files, Wrangler vars, APK assets, or any `VITE_*` variable.
+The app can use Android/browser built-in speech as a free preview fallback. Gemini AI generation requires a valid Google AI Studio API key and is subject to the model's rate limits. Never put API keys in GitHub source files, `VITE_*` variables, or APK assets.
 
-## Test
+## Connect Android app to Worker
 
-- `https://<worker-url>/api/status`
-- `https://<worker-url>/api/elevenlabs/voices`
-
-The speech endpoint is POST-only: `/api/elevenlabs/speech`.
-
-## Connect the Android app
-
-Set `VITE_API_BASE_URL` to the Worker URL when building the frontend, for example:
+The frontend build must know the public Worker URL:
 
 ```env
 VITE_API_BASE_URL=https://roblox-animation-studio-api.<your-subdomain>.workers.dev
 ```
 
-Then build the web assets and run `npx cap sync android` before producing a new APK. The URL is public configuration; the ElevenLabs key remains a Worker Secret.
+Set this as a build environment variable in the hosting/build environment before creating the APK. Then rebuild the web app, run `npx cap sync android`, and create a new APK. Do not set the secret API keys as frontend variables.
 
-## Important limitations
+## Test endpoints
 
-- Cloudflare Workers Free currently lists 100,000 requests/day and a 10 ms CPU-time limit per request. The ElevenLabs audio generation itself runs on ElevenLabs' service; the Worker proxies the request. External API usage and ElevenLabs character quotas may still incur limits or charges.
-- The current Worker branch implements status and ElevenLabs voices/speech. Gemini cloud story generation is deliberately reported as not configured; the app's local story generator remains the fallback until a separate Gemini Worker route is implemented.
+- Open `https://<worker-url>/api/status`. It should return JSON with `geminiConfigured: true` after the Gemini secret is saved.
+- Generate a story in the app using the Gemini AI mode.
+- `GET /api/elevenlabs/voices` tests the optional ElevenLabs integration.
+- `POST /api/elevenlabs/speech` generates optional ElevenLabs speech.
+
+## Troubleshooting
+
+- `GEMINI_KEY_MISSING`: add `GEMINI_API_KEY` as a Worker Secret and redeploy.
+- `GEMINI_RATE_LIMIT`: wait for the Gemini quota window to reset.
+- `GEMINI_TIMEOUT` or temporary 5xx: retry after a short wait.
+- If the app says backend unavailable, check `VITE_API_BASE_URL`, Worker deployment, and CORS origin configuration.
