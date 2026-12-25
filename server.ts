@@ -68,6 +68,7 @@ app.get('/api/status', (_req: Request, res: Response) => {
     geminiConfigured: isGeminiConfigured(),
     model: GEMINI_MODEL,
     elevenLabsConfigured: isElevenLabsConfigured(),
+    elevenLabsNarratorConfigured: Boolean((process.env.ELEVENLABS_NARRATOR_VOICE_ID || '').trim()),
   });
 });
 
