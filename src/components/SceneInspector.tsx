@@ -437,7 +437,7 @@ export function SceneInspector({
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-white truncate">
-                            {actor.kind === 'animal' ? ({ dog: 'Anjing', cat: 'Kucing', deer: 'Rusa', bird: 'Burung', wolf: 'Serigala' }[actor.animalType || 'dog']) : (ch?.name || 'Karakter')}
+                            {actor.kind === 'animal' ? (({ dog: 'Anjing', cat: 'Kucing', deer: 'Rusa', bird: 'Burung', wolf: 'Serigala', cow: 'Sapi', pig: 'Babi', chicken: 'Ayam', sheep: 'Domba', horse: 'Kuda' } as Record<string, string>)[actor.animalType || 'dog']) : (ch?.name || 'Karakter')}
                           </p>
                           <p className="text-[11px] text-slate-400">{actor.kind === 'animal' ? 'Hewan pemeran' : (ch?.role || 'Pemeran')}</p>
                         </div>
