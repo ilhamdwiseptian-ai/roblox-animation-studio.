@@ -214,9 +214,21 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(
           const hasAnimalMove = typeof actor.targetX === 'number' || typeof actor.targetZ === 'number';
           const animalX = hasAnimalMove ? THREE.MathUtils.lerp(actor.x, typeof actor.targetX === 'number' ? actor.targetX : actor.x, progress) : actor.x;
           const animalZ = hasAnimalMove ? THREE.MathUtils.lerp(actor.z, typeof actor.targetZ === 'number' ? actor.targetZ : actor.z, progress) : actor.z;
-          const gait = Math.sin(currentTime * (actor.animation === 'run' ? 10 : 5));
-          animal.position.set(animalX, Math.abs(gait) * (actor.animation === 'jump' ? 0.28 : 0.055), animalZ);
+          const gaitSpeed = actor.animation === 'run' ? 12 : actor.animation === 'walk' ? 7 : actor.animation === 'jump' ? 9 : 2.2;
+          const gait = Math.sin(currentTime * gaitSpeed);
+          const moving = actor.animation === 'walk' || actor.animation === 'run' || actor.animation === 'jump';
+          animal.position.set(animalX, actor.animation === 'jump' ? Math.abs(gait) * 0.32 : moving ? Math.abs(gait) * 0.055 : Math.sin(currentTime * 2) * 0.018, animalZ);
           animal.rotation.y = THREE.MathUtils.degToRad(actor.rotationY || 0) + (hasAnimalMove ? Math.atan2((actor.targetX ?? actor.x) - actor.x, (actor.targetZ ?? actor.z) - actor.z) * 0.12 : Math.sin(currentTime * 1.2) * 0.035);
+          animal.traverse((part) => {
+            if (part.name.startsWith('animalLeg_')) {
+              const legIndex = part.name.endsWith('_-0.48') || part.name.startsWith('animalLeg_-1_') ? 1 : -1;
+              part.rotation.x = moving ? gait * 0.42 * legIndex : 0;
+            } else if (part.name.startsWith('animalWing_')) {
+              part.rotation.x = actor.animalType === 'bird' ? Math.sin(currentTime * 12) * 0.72 : 0;
+            } else if (part.name === 'animalTail') {
+              part.rotation.y = Math.sin(currentTime * 4.5) * 0.24;
+            }
+          });
           continue;
         }
         const rig = rigsRef.current.get(actor.id);
