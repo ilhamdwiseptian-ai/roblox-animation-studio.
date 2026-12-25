@@ -39,7 +39,7 @@ const CAMERAS = ["wide", "closeup", "orbit", "low_angle", "side_track", "over_sh
 const TRANSITIONS = ["cut", "fade", "zoom", "slide"];
 const ANIMATIONS = ["idle", "walk", "run", "wave", "jump", "dance", "talk", "point", "celebrate"];
 const EXPRESSIONS = ["happy", "surprised", "angry", "sad", "cool", "neutral"];
-const ASSETS = ["tree","pine_tree","rock","bush","house","portal","tower_block","car","skateboard","chest","trophy","table","street_lamp","campfire","fence","flag","star_orb","grass_patch","flower","mushroom","tent","bench","signpost","bridge","mountain","waterfall","boat","airplane","robot_npc","traffic_light","storefront","street_food"];
+const ASSETS = ["tree","pine_tree","rock","bush","house","portal","tower_block","car","skateboard","chest","trophy","table","street_lamp","campfire","fence","flag","star_orb","grass_patch","flower","mushroom","tent","bench","signpost","bridge","mountain","waterfall","boat","airplane","robot_npc","traffic_light","storefront","street_food","dog","cat","deer","bird","wolf"];
 const MOODS = ["upbeat", "adventure", "mystery", "calm"];
 
 function safeEnum<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -79,7 +79,7 @@ Durasi total target maksimal ${duration} detik.
 Lingkungan awal pilihan pengguna: ${style}
 Karakter yang tersedia (gunakan hanya ID ini): ${JSON.stringify(characters)}
 Aset prop yang tersedia (gunakan hanya ID ini): ${ASSETS.join(", ")}
-Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh disebut dalam narasi/dialog, tetapi jangan memasukkan ID karakter yang tidak tersedia.
+Pilih karakter pendukung berdasarkan kebutuhan cerita. Jangan membuat ID karakter baru. Hewan boleh dimasukkan sebagai props 3D dengan assetType dog, cat, deer, bird, atau wolf jika mendukung cerita.
 Keluarkan HANYA JSON valid tanpa markdown dengan struktur:
 {
 "title":"judul pendek menarik",
