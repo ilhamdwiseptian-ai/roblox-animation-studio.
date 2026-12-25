@@ -667,6 +667,25 @@ export function buildProjectFromAiResponse(
     };
   });
 
+  // Carry each recurring cast member from the previous scene's final position.
+  const lastPositions = new Map<string, { x: number; z: number }>();
+  for (const scene of scenes) {
+    for (const actor of scene.actors) {
+      const castKey = actor.kind === 'animal'
+        ? `animal:${actor.animalType}`
+        : `character:${actor.characterId}`;
+      const previous = lastPositions.get(castKey);
+      if (previous) {
+        actor.x = previous.x;
+        actor.z = previous.z;
+      }
+      lastPositions.set(castKey, {
+        x: typeof actor.targetX === 'number' ? actor.targetX : actor.x,
+        z: typeof actor.targetZ === 'number' ? actor.targetZ : actor.z,
+      });
+    }
+  }
+
   const clamped = clampScenesToMaxDuration(scenes, MAX_PROJECT_DURATION);
   const now = new Date().toISOString();
   return {
