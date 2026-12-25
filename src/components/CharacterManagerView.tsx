@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2, UserPlus, Volume2 } from 'lucide-react';
 import {
   AccessoryStyleId,
@@ -13,7 +13,7 @@ import {
 } from '../lib/catalog';
 import { makeId } from '../lib/studioMath';
 import { speakDialogue } from '../lib/audioEngine';
-import { requestElevenLabsSpeech } from '../lib/apiClient';
+import { fetchElevenLabsVoices, requestElevenLabsSpeech, ElevenLabsVoice } from '../lib/apiClient';
 import { CharacterAvatarSvg } from './BlockyPreviews';
 
 interface CharacterManagerViewProps {
@@ -35,6 +35,16 @@ export function CharacterManagerView({
   onAddCharacterToActiveScene,
 }: CharacterManagerViewProps) {
   const [selectedId, setSelectedId] = useState<string>(characters[0]?.id || '');
+  const [elevenVoices, setElevenVoices] = useState<ElevenLabsVoice[]>([]);
+  const [elevenVoicesError, setElevenVoicesError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchElevenLabsVoices()
+      .then((voices) => { if (active) setElevenVoices(voices); })
+      .catch((error) => { if (active) setElevenVoicesError(error instanceof Error ? error.message : 'Daftar suara belum tersedia.'); });
+    return () => { active = false; };
+  }, []);
   const activeChar = characters.find((c) => c.id === selectedId) || characters[0];
 
   const handleCreateNew = async () => {
@@ -296,15 +306,27 @@ export function CharacterManagerView({
                 <label htmlFor="char-elevenlabs-voice" className="mb-1 block text-xs font-medium text-slate-300">
                   ElevenLabs Voice ID (opsional)
                 </label>
-                <input
+                <select
                   id="char-elevenlabs-voice"
+                  value={activeChar.elevenLabsVoiceId || ''}
+                  onChange={(e) => patchActive({ elevenLabsVoiceId: e.target.value || undefined })}
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white"
+                >
+                  <option value="">Gunakan suara browser / fallback</option>
+                  {elevenVoices.map((voice) => (
+                    <option key={voice.voice_id} value={voice.voice_id}>{voice.name}{voice.category ? ` — ${voice.category}` : ''}</option>
+                  ))}
+                </select>
+                <input
                   type="text"
+                  aria-label="ElevenLabs Voice ID manual"
                   value={activeChar.elevenLabsVoiceId || ''}
                   onChange={(e) => patchActive({ elevenLabsVoiceId: e.target.value.trim() || undefined })}
-                  placeholder="Masukkan Voice ID dari akun ElevenLabs"
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white placeholder:text-slate-500"
+                  placeholder="Atau tempel Voice ID secara manual"
+                  className="mt-2 h-10 w-full rounded-xl border border-white/12 bg-[#171a21] px-3 text-xs text-white placeholder:text-slate-500"
                 />
                 <p className="mt-1 text-[11px] text-slate-500">Voice ID ini digunakan untuk dialog karakter ini. API Key tetap disimpan aman di server.</p>
+                {elevenVoicesError && <p className="text-[11px] text-amber-300">{elevenVoicesError}</p>}
               </div>
               <button
                 type="button"
