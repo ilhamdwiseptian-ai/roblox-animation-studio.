@@ -122,6 +122,9 @@ export interface CharacterProfile {
 export interface SceneActor {
   id: string;
   characterId: string;
+  kind?: 'character' | 'animal';
+  animalType?: 'dog' | 'cat' | 'deer' | 'bird' | 'wolf';
+  animalColor?: string;
   x: number;
   z: number;
   rotationY: number; // degrees
